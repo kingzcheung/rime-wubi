@@ -17,3 +17,4 @@ __pycache__/
 
 # release 构建产物（由 hotwords/accepted.tsv 生成）
 wubi86_hot.dict.yaml
+pinyin_hot.dict.yaml

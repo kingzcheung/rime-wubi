@@ -15,6 +15,9 @@ DICT = ROOT / "wubi86.dict.yaml"
 EXTRA = ROOT / "wubi86_extra.dict.yaml"
 HOT_DICT = ROOT / "wubi86_hot.dict.yaml"
 
+PINYIN_DICT = ROOT / "pinyin_simp.dict.yaml"
+PINYIN_HOT = ROOT / "pinyin_hot.dict.yaml"
+
 CANDIDATES = HOT / "candidates.tsv"
 CORPUS = HOT / "corpus.tsv"
 ACCEPTED = HOT / "accepted.tsv"
@@ -24,6 +27,7 @@ BLOCKLIST = HOT / "blocklist.txt"
 CJK_RUN = re.compile(r"[\u4e00-\u9fff]+")
 WORD_RE = re.compile(r"[\u4e00-\u9fff]{2,8}")
 CODE_RE = re.compile(r"[a-y]{1,4}")
+PY_RE = re.compile(r"[a-z]{1,6}")
 
 # 出现在词首/词尾基本可以判定是切分噪声的字
 STOP_EDGE = set(
@@ -33,7 +37,8 @@ STOP_EDGE = set(
 CANDIDATE_COLUMNS = [
     "word", "sources", "heat", "first_seen", "last_seen", "days", "score", "flags", "status",
 ]
-ACCEPTED_COLUMNS = ["word", "code", "weight", "batch", "added"]
+# 只存"词"，编码是发布构建时按码表现算的
+ACCEPTED_COLUMNS = ["word", "weight", "batch", "added"]
 
 
 # --------------------------------------------------------------------------- io
@@ -124,6 +129,42 @@ def word_code(word, char_codes):
             return None
         return codes[0][0] + codes[1][0] + codes[2][:2]
     return codes[0][0] + codes[1][0] + codes[2][0] + codes[-1][0]
+
+
+def load_char_pinyin(path=PINYIN_DICT):
+    """从拼音码表取每个汉字权重最高的读音（多音字取最常用的那个）。"""
+    best = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) < 3:
+            continue
+        text, code, weight = parts[0], parts[1], parts[2]
+        if len(text) != 1 or not CJK_RUN.fullmatch(text):
+            continue
+        if not PY_RE.fullmatch(code):
+            continue
+        try:
+            score = int(float(weight))
+        except ValueError:
+            score = 0
+        if text not in best or score > best[text][1]:
+            best[text] = (code, score)
+    return {char: value[0] for char, value in best.items()}
+
+
+def word_pinyin(word, char_pinyin):
+    """词 → 空格分隔的拼音，如 "离岸信托" → "li an xin tuo"。"""
+    if not WORD_RE.fullmatch(word):
+        return None
+    syllables = []
+    for char in word:
+        syllable = char_pinyin.get(char)
+        if not syllable:
+            return None
+        syllables.append(syllable)
+    return " ".join(syllables)
 
 
 def known_words(extra_paths=()):

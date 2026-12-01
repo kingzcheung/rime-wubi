@@ -2,13 +2,14 @@
 
 每天从几个公开接口抓新闻/热榜，交给 DeepSeek 整理成「热词 / 流行词」，去掉码表里已有的词，
 每周生成一个勾选 Issue 给人审；你只负责**剔词**，勾完关闭 Issue 就把词表存进仓库。
-真正的码表 `wubi86_hot.dict.yaml` 不提交，**release 时**由词表现场生成并随压缩包分发。
+真正的码表不提交（`wubi86_hot.dict.yaml` 五笔 + `pinyin_hot.dict.yaml` 拼音），
+**release 时**由词表现场生成、自动接进主码表并随压缩包分发。
 
 ```
 每天 06:17   collect workflow ──► hotwords/data 分支（corpus.tsv + candidates.tsv）
 每周一 09:07 review  workflow ──► 开 Issue「热词候选 · 2026-W49」（勾选清单）
-你勾完并关闭 Issue ──► 写 accepted.tsv / rejected.json ──► 直接提交 main（不生成码表）
-release     ──► build_dict.py 由词表生成 wubi86_hot.dict.yaml ──► 打包 zip
+你勾完并关闭 Issue ──► 写 accepted.tsv / rejected.json ──► 直接提交 main（只有词，没有码）
+release     ──► build_dict.py 生成 wubi86_hot（五笔）+ pinyin_hot（拼音）──► 打包 zip
 ```
 
 ## 文件
@@ -19,7 +20,7 @@ release     ──► build_dict.py 由词表生成 wubi86_hot.dict.yaml ──�
 | `blocklist.txt` | 人 | 正则黑名单，命中直接丢弃 |
 | `corpus.tsv` | 机器人 | 语料（近 21 天），`日期 来源 热度 文本` |
 | `candidates.tsv` | 机器人 | 候选词，`词 来源 热度 首发 最近 天数 分数 标记 状态` |
-| `accepted.tsv` | 机器人 | 已通过人工审查的词，**码表的唯一数据源** |
+| `accepted.tsv` | 机器人 | 已通过人工审查的词，**码表的唯一数据源**（只有词 + 权重，不含编码） |
 | `rejected.json` | 机器人 | 被剔除的词 + 原因，下次不再进候选 |
 
 ## 一次性配置
@@ -38,11 +39,11 @@ release     ──► build_dict.py 由词表生成 wubi86_hot.dict.yaml ──�
    - 勾 = 收进词库，不勾 = 丢弃；
    - 无 ⚠️ 标记的默认已勾选，觉得不该收就取消；
    - 带 ⚠️（单一来源 / 偏长 / 缺全码）的默认没勾，确认能用再勾上；
-   - 关闭后机器人把勾选结果写进 `hotwords/accepted.tsv` 并提交到 main，**只存词表，不生成码表**。
+   - 关闭后机器人把勾选结果写进 `hotwords/accepted.tsv` 并提交到 main，**只存词，不算编码**。
 
 一个词都不勾就关闭 → 什么都不做（防止误关把整批丢光）。
 想反悔：重开 Issue → 改勾选 → 再关闭，已收录的词不会重复加。
-想现在就看看码表长什么样：本地跑 `python3 scripts/hotwords/build_dict.py`。
+想现在就看看码表长什么样：本地跑 `python3 scripts/hotwords/build_dict.py`，会同时生成五笔表和拼音表。
 
 只有带 `hotwords` 标签、且由人关闭的 Issue 才会触发，机器人合并且自动关闭的 Issue 不会重复跑。
 
@@ -65,6 +66,7 @@ python3 scripts/hotwords/build_dict.py --validate
 
 # 本地生成发布用的码表（release 里做的就是这一步）
 python3 scripts/hotwords/build_dict.py
+#   → wubi86_hot.dict.yaml（五笔） + pinyin_hot.dict.yaml（拼音）
 ```
 
 ## 加一个采集源
@@ -91,7 +93,9 @@ hot = ["hot_value"]
 - 大模型只抽词、不做最终决定：所有词都要在当天原文里出现过（防幻觉），并且必须过人工勾选。
 - 关闭 Issue 就触发，所以别把 Issue 当草稿箱关掉；只会读关闭那一刻的正文。
 - 合并是 squash 到 main 的单提交，出问题 `git revert` 一个 commit 就能回退整批。
-- `wubi86_hot.dict.yaml` 不在仓库里（见 `.gitignore`），每次 release 现场生成；
+- 两张码表都不在仓库里（见 `.gitignore`），每次 release 现场生成；
   直接用 git clone 的用户拿不到热词，需要自己跑一次 `build_dict.py`，或者用 Release 里的压缩包。
-- 改词只改 `hotwords/accepted.tsv`，不要手改 `wubi86.dict.yaml` 的 `import_tables`
-  （release 会自动接上 `- wubi86_hot`）。
+- 改词只改 `hotwords/accepted.tsv`，不要手改 `wubi86.dict.yaml` / `pinyin_simp.dict.yaml`
+  的 `import_tables`（release 会自动接上 `- wubi86_hot` 和 `- pinyin_hot`）。
+- 拼音取的是每个字**权重最高**的读音，多音字（如「重」取 zhong）在热词里偶尔会读错，
+  遇到就手工改 `accepted.tsv` 之外没别的办法——先这样，量不大。

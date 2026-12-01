@@ -33,15 +33,18 @@ jobs:
           ref: ${{ github.event.release.tag_name || github.event.inputs.tag }}
           fetch-depth: 0
 
-      - name: 由词表生成热词码表
+      - name: 由词表生成热词码表（五笔 + 拼音）
         run: |
           set -euo pipefail
           # 码表不进仓库，发布时按 hotwords/accepted.tsv 现场生成并接进主码表
           python3 scripts/hotwords/build_dict.py
-          if [ -f wubi86_hot.dict.yaml ]; then
-            ENTRIES=$(grep -c $'\t' wubi86_hot.dict.yaml || true)
-            echo "热词码表 ${ENTRIES} 条"
-          fi
+          for f in wubi86_hot.dict.yaml pinyin_hot.dict.yaml; do
+            if [ -f "${f}" ]; then
+              echo "${f}: $(grep -c $'\t' "${f}" || true) 条"
+            fi
+          done
+          grep -q -- '- wubi86_hot' wubi86.dict.yaml
+          grep -q -- '- pinyin_hot' pinyin_simp.dict.yaml
 
       - name: 打包配置并生成 SHA-256
         run: |

@@ -67,8 +67,8 @@ __Linux: Ubuntu__
 
 `wubi86_hot.dict.yaml` 由 `hotwords/` 下的词表生成，主码表通过 `import_tables` 合并它。
 每天由 GitHub Actions 抓取公开热榜、交给大模型抽出热词/流行词，每周生成一个勾选 Issue
-给人审；勾完关闭 Issue 只把词表存进仓库，码表在 **release 时**现场生成并随压缩包分发
-（所以直接 clone 的仓库里没有这个文件）。
+给人审；勾完关闭 Issue 只把词表存进仓库，码表（五笔 `wubi86_hot.dict.yaml`、拼音
+`pinyin_hot.dict.yaml`）在 **release 时**现场生成、自动接进主码表并随压缩包分发。
 
 审查流程、加源方式、本地调试见 [hotwords/README.md](hotwords/README.md)。
 

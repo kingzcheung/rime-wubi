@@ -95,6 +95,7 @@ def cmd_apply(args):
     accepted_words = {r["word"] for r in accepted}
     known = C.known_words()
     char_codes = C.load_char_codes()
+    char_pinyin = C.load_char_pinyin()
     rejected = C.load_json(C.REJECTED, {})
 
     added, skipped = 0, []
@@ -104,15 +105,16 @@ def cmd_apply(args):
         if word in known:
             skipped.append((word, "码表里已存在"))
             continue
-        code = C.word_code(word, char_codes)
-        if not code:
-            skipped.append((word, "有字缺全码，需要手工补"))
+        if not C.word_code(word, char_codes):
+            skipped.append((word, "有字缺五笔全码，需要手工补"))
+            continue
+        if not C.word_pinyin(word, char_pinyin):
+            skipped.append((word, "有字缺拼音，需要手工补"))
             continue
         row = candidates.get(word, {})
         accepted.append(
             {
                 "word": word,
-                "code": code,
                 "weight": weight_of(row),
                 "batch": args.week,
                 "added": today_iso(),

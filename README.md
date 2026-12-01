@@ -77,6 +77,14 @@ __Linux: Ubuntu__
 ### 1. 鼠须管（macOS）
 去 Rime 官网下载鼠须管，按步骤安装即可
 
+> **Release 有两个包，按需选一个：**
+> - `rime-wubi-<tag>.zip`：基本包，不含热词，码表小、稳定
+> - `rime-wubi-<tag>-hot.zip`：在基本包基础上多两张热词表（五笔 + 拼音），
+>   由发布时的词表生成，能打出「低空经济」「具身智能」这类新词
+>
+> 两个包都附 `.sha256`。热词表通过 `import_tables` 合并进主码表，
+> 不需要额外改 `*.schema.yaml`。
+
 1. 下载本仓库的五笔配置文件
 2. macOS 上的 鼠须管 配置文件存放目录是 `~/Library/Rime`，把下载后的`rime-wubi`内的所有文件移到 `Rime` 目录中，
 3. 点击状态栏上的输入法图标，下拉菜单中选择 <kbd>部署</kbd> (英文是<kbd>Deploy</kbd>），或者可以直接使用快捷键 <kbd>control</kbd> + <kbd>option</kbd> + <kbd>~</kbd>

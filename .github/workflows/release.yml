@@ -1,7 +1,9 @@
 name: Release Package
 
-# 发布 Release 时，把仓库里的 Rime 配置打包成 zip 并上传到该 Release。
-# GitHub 会为上传后的 zip 资源展示 SHA-256 摘要，同时额外生成 .sha256 文件方便校验。
+# 发布 Release 时打两个包：
+#   rime-wubi-<tag>.zip       基本包，不含热词
+#   rime-wubi-<tag>-hot.zip   含热词（发布时由 hotwords/accepted.tsv 现场生成码表）
+# 两个包都会生成 .sha256 方便校验。
 on:
   release:
     types: [published]
@@ -33,6 +35,42 @@ jobs:
           ref: ${{ github.event.release.tag_name || github.event.inputs.tag }}
           fetch-depth: 0
 
+      - name: 打包基本包（不含热词）
+        run: |
+          set -euo pipefail
+          if [ -z "${TAG}" ]; then
+            echo "::error::未获取到 Release 标签"
+            exit 1
+          fi
+
+          NAME="rime-wubi-${TAG}"
+          mkdir -p "dist/${NAME}"
+
+          # 复制需要分发的文件，排除版本控制、CI 配置、词表和本地构建产物
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='hotwords/' \
+            --exclude='scripts/' \
+            --exclude='wubi86_hot.dict.yaml' \
+            --exclude='pinyin_hot.dict.yaml' \
+            --exclude='.gitignore' \
+            --exclude='.DS_Store' \
+            --exclude='build/' \
+            --exclude='dist/' \
+            ./ "dist/${NAME}/"
+
+          # 基本包里不能出现任何热词痕迹，否则用户装上去会缺文件
+          if grep -qE -- '- (wubi86_hot|pinyin_hot)$' "dist/${NAME}/wubi86.dict.yaml" "dist/${NAME}/pinyin_simp.dict.yaml"; then
+            echo "::error::基本包的主码表里还留着热词表接线"
+            exit 1
+          fi
+          if ls "dist/${NAME}" | grep -q 'hot'; then
+            echo "::error::基本包里混进了热词码表"
+            exit 1
+          fi
+          echo "基本包内容：$(ls "dist/${NAME}" | wc -l) 个文件，无热词"
+
       - name: 由词表生成热词码表（五笔 + 拼音）
         run: |
           set -euo pipefail
@@ -46,19 +84,12 @@ jobs:
           grep -q -- '- wubi86_hot' wubi86.dict.yaml
           grep -q -- '- pinyin_hot' pinyin_simp.dict.yaml
 
-      - name: 打包配置并生成 SHA-256
+      - name: 打包热词包
         run: |
           set -euo pipefail
+          NAME="rime-wubi-${TAG}-hot"
+          mkdir -p "dist/${NAME}"
 
-          if [ -z "${TAG}" ]; then
-            echo "::error::未获取到 Release 标签"
-            exit 1
-          fi
-
-          NAME="rime-wubi-${TAG}"
-          mkdir -p dist
-
-          # 复制需要分发的文件，排除版本控制、CI 配置和本地构建产物
           rsync -a \
             --exclude='.git/' \
             --exclude='.github/' \
@@ -70,14 +101,24 @@ jobs:
             --exclude='dist/' \
             ./ "dist/${NAME}/"
 
-          # 压缩包解压后会得到 rime-wubi-<tag>/ 目录，内容可直接复制到 Rime 用户目录
-          (cd dist && zip -rq "${NAME}.zip" "${NAME}")
+          # 热词包必须三样齐全：两张码表 + 两个主码表的 import 接线
+          test -f "dist/${NAME}/wubi86_hot.dict.yaml"
+          test -f "dist/${NAME}/pinyin_hot.dict.yaml"
+          grep -q -- '- wubi86_hot' "dist/${NAME}/wubi86.dict.yaml"
+          grep -q -- '- pinyin_hot' "dist/${NAME}/pinyin_simp.dict.yaml"
+          echo "热词包内容：$(ls "dist/${NAME}" | wc -l) 个文件"
 
-          (cd dist && sha256sum "${NAME}.zip" > "${NAME}.zip.sha256")
-
+      - name: 压缩并生成 SHA-256
+        run: |
+          set -euo pipefail
+          cd dist
+          for NAME in "rime-wubi-${TAG}" "rime-wubi-${TAG}-hot"; do
+            zip -rq "${NAME}.zip" "${NAME}"
+            sha256sum "${NAME}.zip" > "${NAME}.zip.sha256"
+          done
           echo "打包完成："
-          ls -lh dist
-          cat "dist/${NAME}.zip.sha256"
+          ls -lh
+          cat ./*.sha256
 
       - name: 上传到 Release
         uses: softprops/action-gh-release@v2

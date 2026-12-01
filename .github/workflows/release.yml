@@ -2,7 +2,7 @@ name: Release Package
 
 # 发布 Release 时打两个包：
 #   rime-wubi-<tag>.zip       基本包，不含热词
-#   rime-wubi-<tag>-hot.zip   含热词（发布时由 hotwords/accepted.tsv 现场生成码表）
+#   rime-wubi-<tag>-extra.zip 扩展包，带热词（发布时由 hotwords/accepted.tsv 现场生成码表）
 # 两个包都会生成 .sha256 方便校验。
 on:
   release:
@@ -84,10 +84,10 @@ jobs:
           grep -q -- '- wubi86_hot' wubi86.dict.yaml
           grep -q -- '- pinyin_hot' pinyin_simp.dict.yaml
 
-      - name: 打包热词包
+      - name: 打包扩展包（含热词）
         run: |
           set -euo pipefail
-          NAME="rime-wubi-${TAG}-hot"
+          NAME="rime-wubi-${TAG}-extra"
           mkdir -p "dist/${NAME}"
 
           rsync -a \
@@ -101,18 +101,18 @@ jobs:
             --exclude='dist/' \
             ./ "dist/${NAME}/"
 
-          # 热词包必须三样齐全：两张码表 + 两个主码表的 import 接线
+          # 扩展包必须齐全：两张码表 + 两个主码表的 import 接线
           test -f "dist/${NAME}/wubi86_hot.dict.yaml"
           test -f "dist/${NAME}/pinyin_hot.dict.yaml"
           grep -q -- '- wubi86_hot' "dist/${NAME}/wubi86.dict.yaml"
           grep -q -- '- pinyin_hot' "dist/${NAME}/pinyin_simp.dict.yaml"
-          echo "热词包内容：$(ls "dist/${NAME}" | wc -l) 个文件"
+          echo "扩展包内容：$(ls "dist/${NAME}" | wc -l) 个文件"
 
       - name: 压缩并生成 SHA-256
         run: |
           set -euo pipefail
           cd dist
-          for NAME in "rime-wubi-${TAG}" "rime-wubi-${TAG}-hot"; do
+          for NAME in "rime-wubi-${TAG}" "rime-wubi-${TAG}-extra"; do
             zip -rq "${NAME}.zip" "${NAME}"
             sha256sum "${NAME}.zip" > "${NAME}.zip.sha256"
           done

@@ -1,15 +1,14 @@
 # 热词 → 五笔码表流水线
 
 每天从几个公开接口抓新闻/热榜，交给 DeepSeek 整理成「热词 / 流行词」，去掉码表里已有的词，
-每周生成一个勾选 Issue 给人审；你只负责**剔词**，勾完机器人自动生成 PR，批准后合并进
-`wubi86_hot.dict.yaml`，release 时随配置一起打包。
+每周生成一个勾选 Issue 给人审；你只负责**剔词**，勾完关闭 Issue 就把词表存进仓库。
+真正的码表 `wubi86_hot.dict.yaml` 不提交，**release 时**由词表现场生成并随压缩包分发。
 
 ```
 每天 06:17   collect workflow ──► hotwords/data 分支（corpus.tsv + candidates.tsv）
 每周一 09:07 review  workflow ──► 开 Issue「热词候选 · 2026-W49」（勾选清单）
-你改勾选   ──► 自动写 accepted.tsv / rejected.json ──► 开 PR bot/hotwords
-打 hotwords:approved 标签 ──► PR 自动 squash 合并
-release     ──► build_dict.py --check 校验 ──► 打包 zip
+你勾完并关闭 Issue ──► 写 accepted.tsv / rejected.json ──► 直接提交 main（不生成码表）
+release     ──► build_dict.py 由词表生成 wubi86_hot.dict.yaml ──► 打包 zip
 ```
 
 ## 文件
@@ -27,23 +26,25 @@ release     ──► build_dict.py --check 校验 ──► 打包 zip
 
 1. 仓库 Settings → Secrets and variables → Actions 添加 `DEEPSEEK_API_KEY`
    （[申请地址](https://platform.deepseek.com/)）。没配也能跑，会自动退回 n-gram 抽词，质量差一些。
-2. Settings → Actions → General → Workflow permissions：
-   - 勾选 **Read and write permissions**
-   - 勾选 **Allow GitHub Actions to create and approve pull requests**
-   （或者不用 GITHUB_TOKEN，配置一个 `HOTWORDS_PAT` secret，PAT 能绕过这两个限制，
-   而且机器人开的 PR 也会正常触发 CI）
-3. 标签 `hotwords`、`hotwords:approved` 由 workflow 自动创建，不用手动建。
+2. Settings → Actions → General → Workflow permissions 选 **Read and write permissions**。
+   关闭 Issue 后机器人要直接 push 到 main，所以 main 不要设成"只能通过 PR 合并"；
+   如果必须保护 main，就配一个 `HOTWORDS_PAT` secret（Contents: RW）并允许它 bypass。
+3. 标签 `hotwords` 由 workflow 自动创建，不用手动建。
 
-## 日常只有三个动作
+## 日常只有两个动作
 
 1. **每周一收到 Issue 「热词候选 · 2026-W49」**，正文是一串勾选框。
-2. **改勾选**：勾 = 收进词库，不勾 = 丢弃。
+2. **勾完直接关闭 Issue**（关闭 = 审核完成）：
+   - 勾 = 收进词库，不勾 = 丢弃；
    - 无 ⚠️ 标记的默认已勾选，觉得不该收就取消；
    - 带 ⚠️（单一来源 / 偏长 / 缺全码）的默认没勾，确认能用再勾上；
-   - 改完直接保存 Issue 正文，什么都不用评论。
-3. **打 `hotwords:approved` 标签** → PR 自动合并。
+   - 关闭后机器人把勾选结果写进 `hotwords/accepted.tsv` 并提交到 main，**只存词表，不生成码表**。
 
-不想合并就改回勾选再保存，PR 会跟着更新（同一个分支 `bot/hotwords`）。
+一个词都不勾就关闭 → 什么都不做（防止误关把整批丢光）。
+想反悔：重开 Issue → 改勾选 → 再关闭，已收录的词不会重复加。
+想现在就看看码表长什么样：本地跑 `python3 scripts/hotwords/build_dict.py`。
+
+只有带 `hotwords` 标签、且由人关闭的 Issue 才会触发，机器人合并且自动关闭的 Issue 不会重复跑。
 
 ## 本地调试
 
@@ -57,9 +58,12 @@ python3 scripts/hotwords/fetch.py --days 14
 # 只看看抽出什么词，不落盘
 python3 scripts/hotwords/fetch.py --preview 30
 
-# 手动跑一遍审查结果 → 生成码表
+# 手动跑一遍审查结果（只落词表）
 python3 scripts/hotwords/review.py render --week 2026-W49 --out /tmp/issue.md
 python3 scripts/hotwords/review.py apply  --body /tmp/issue.md --week 2026-W49
+python3 scripts/hotwords/build_dict.py --validate
+
+# 本地生成发布用的码表（release 里做的就是这一步）
 python3 scripts/hotwords/build_dict.py
 ```
 
@@ -85,5 +89,9 @@ hot = ["hot_value"]
 - `cron` 是 UTC，且高峰期可能延迟几十分钟；公开仓库连续 60 天没有活动会被自动停用 schedule。
 - 抓取源都是第三方公开接口，随时可能限流/失效；`fetch.py` 会降级跳过，不会写坏数据。
 - 大模型只抽词、不做最终决定：所有词都要在当天原文里出现过（防幻觉），并且必须过人工勾选。
-- `wubi86_hot.dict.yaml` 是生成文件，手改会被 `build_dict.py --check` 拦下来。
-  要改词就改 `accepted.tsv` 或走 Issue 流程。
+- 关闭 Issue 就触发，所以别把 Issue 当草稿箱关掉；只会读关闭那一刻的正文。
+- 合并是 squash 到 main 的单提交，出问题 `git revert` 一个 commit 就能回退整批。
+- `wubi86_hot.dict.yaml` 不在仓库里（见 `.gitignore`），每次 release 现场生成；
+  直接用 git clone 的用户拿不到热词，需要自己跑一次 `build_dict.py`，或者用 Release 里的压缩包。
+- 改词只改 `hotwords/accepted.tsv`，不要手改 `wubi86.dict.yaml` 的 `import_tables`
+  （release 会自动接上 `- wubi86_hot`）。

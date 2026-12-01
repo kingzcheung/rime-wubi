@@ -1,7 +1,7 @@
 name: Hotwords Validate
 
 # 任何改动热词相关文件的 PR 都要过这一关：
-# 码表必须与 hotwords/accepted.tsv 完全一致（防止有人手改码表导致和词表脱节）。
+# 词表本身要合法、每个词都能算出五笔码（码表是 release 时才生成的产物）。
 on:
   pull_request:
     paths:
@@ -24,8 +24,8 @@ jobs:
       - name: Python 语法检查
         run: python3 -m py_compile scripts/hotwords/*.py
 
-      - name: 码表与 accepted.tsv 一致性
-        run: python3 scripts/hotwords/build_dict.py --check
+      - name: 词表校验
+        run: python3 scripts/hotwords/build_dict.py --validate
 
       - name: 码表格式检查
         run: |

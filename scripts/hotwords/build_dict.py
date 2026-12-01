@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """由 hotwords/accepted.tsv 生成 wubi86_hot.dict.yaml（幂等、可校验）。
 
-  python3 scripts/hotwords/build_dict.py            # 生成/更新码表
-  python3 scripts/hotwords/build_dict.py --check    # 只校验，有差异就 exit 1
+码表是**发布时的构建产物**，不提交到仓库：
+  python3 scripts/hotwords/build_dict.py             # 生成码表（release 里用）
+  python3 scripts/hotwords/build_dict.py --validate  # 只校验词表能否编码/是否重复
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ import common as C  # noqa: E402
 HEADER = """# 热词码表（自动生成，请勿手工编辑）
 # 数据源：hotwords/accepted.tsv
 # 重新生成：python3 scripts/hotwords/build_dict.py
-# 录入方式：在周度审查 Issue 里勾选，机器人开 PR
+# 录入方式：周度审查 Issue 里勾选后关闭，机器人只保存词表；本文件在 release 时现场生成
 ---
 name: wubi86_hot
 version: "1.0"
@@ -87,45 +88,40 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--accepted", default=str(C.ACCEPTED))
     parser.add_argument("--out", default=str(C.HOT_DICT))
-    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--validate", action="store_true", help="只校验 accepted.tsv，不写文件")
+    parser.add_argument("--no-wire", action="store_true", help="不修改 wubi86.dict.yaml 的 import_tables")
     args = parser.parse_args()
 
     rows = C.read_tsv(Path(args.accepted), C.ACCEPTED_COLUMNS)
     char_codes = C.load_char_codes()
     text, skipped = render_dict(rows, char_codes)
 
-    if args.check:
-        out = Path(args.out)
+    if args.validate:
         if not rows:
-            print("没有已收录的热词，跳过校验")
+            print("词表为空，跳过校验")
             return 0
         problems = []
-        if not out.exists():
-            problems.append(f"{out.name} 不存在，但 accepted.tsv 里已有 {len(rows)} 条")
-        elif out.read_text(encoding="utf-8") != text:
-            diff = list(
-                difflib.unified_diff(
-                    out.read_text(encoding="utf-8").splitlines(),
-                    text.splitlines(),
-                    fromfile=str(out.name),
-                    tofile="<accepted.tsv 重新生成>",
-                    lineterm="",
-                    n=1,
-                )
-            )
-            problems.append("码表与 accepted.tsv 不一致：\n" + "\n".join(diff[:40]))
-        if not has_import(C.DICT.read_text(encoding="utf-8")):
-            problems.append("wubi86.dict.yaml 的 import_tables 里缺少 wubi86_hot")
+        seen = set()
+        for row in rows:
+            word = row["word"]
+            if word in seen:
+                problems.append(f"重复词条：{word}")
+            seen.add(word)
+            if not C.WORD_RE.fullmatch(word):
+                problems.append(f"词条不合法（需 2-8 个汉字）：{word}")
+            if not C.word_code(word, C.load_char_codes()):
+                problems.append(f"有字缺全码，无法生成编码：{word}")
         for problem in problems:
             print(f"[fail] {problem}", file=sys.stderr)
         if problems:
             return 1
-        print(f"校验通过：{len(rows)} 条")
+        print(f"词表校验通过：{len(rows)} 条")
         return 0
 
     if rows:
         Path(args.out).write_text(text, encoding="utf-8")
-        ensure_import(check_only=False)
+        if not args.no_wire:
+            ensure_import(check_only=False)
         print(f"生成 {Path(args.out).name}：{len(rows)} 条，按 {len({r.get('batch') for r in rows})} 个批次分组")
     else:
         print("没有已收录的热词，不生成码表")

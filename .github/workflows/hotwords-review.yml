@@ -1,18 +1,18 @@
 name: Hotwords Review
 
-# 每周把候选渲染成一个勾选 Issue；你改完勾选，机器人自动把结果做成 PR。
-# 打上 hotwords:approved 标签后自动合并。
+# 每周把候选渲染成一个勾选 Issue；你勾完直接关闭 Issue，
+# 机器人只把勾选结果写进词表并提交（不生成码表）。
+# 码表是发布时的构建产物，由 release workflow 现场生成。
 on:
   schedule:
     - cron: "7 1 * * 1" # 每周一 09:07（北京时间）
   workflow_dispatch:
   issues:
-    types: [opened, edited, labeled]
+    types: [closed]
 
 permissions:
   contents: write
   issues: write
-  pull-requests: write
 
 concurrency:
   group: hotwords-review
@@ -22,6 +22,9 @@ jobs:
   weekly-issue:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,7 +58,6 @@ jobs:
             exit 0
           fi
           gh label create hotwords --color BFDADC --description "热词审查" >/dev/null 2>&1 || true
-          gh label create "hotwords:approved" --color 0E8A16 --description "审查完成，允许自动合并" >/dev/null 2>&1 || true
           EXISTS=$(gh issue list --state open --label hotwords --search "热词候选 · ${WEEK} in:title" --json number --jq 'length')
           if [ "${EXISTS}" != "0" ]; then
             echo "本周 Issue 已存在，跳过"
@@ -64,12 +66,15 @@ jobs:
           gh issue create --title "热词候选 · ${WEEK}" --body-file /tmp/issue.md --label hotwords
 
   apply-review:
-    # 只在人改动了带 hotwords 标签的 Issue 时跑；机器人自己的编辑不算
+    # 关闭带 hotwords 标签的 Issue 时跑：关闭 = 审核完成，只落词表
     if: |
       github.event_name == 'issues' &&
+      github.event.action == 'closed' &&
       contains(github.event.issue.labels.*.name, 'hotwords') &&
       github.event.sender.type == 'User'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,7 +93,6 @@ jobs:
           WEEK=$(grep -o 'week=[0-9]\{4\}-W[0-9]\{2\}' /tmp/issue.md | head -1 | cut -d= -f2 || true)
           if [ -z "${WEEK}" ]; then WEEK="$(date -u +%G-W%V)"; fi
           echo "WEEK=${WEEK}" >> "$GITHUB_ENV"
-          git switch -c bot/hotwords
 
       - name: 应用勾选结果
         run: |
@@ -97,43 +101,18 @@ jobs:
             --body /tmp/issue.md \
             --candidates /tmp/candidates.tsv \
             --week "${{ env.WEEK }}"
-          python3 scripts/hotwords/build_dict.py
+          python3 scripts/hotwords/build_dict.py --validate
 
-      - name: 确保标签存在
-        env:
-          GH_TOKEN: ${{ secrets.HOTWORDS_PAT || github.token }}
-        run: |
-          gh label create hotwords --color BFDADC --description "热词审查" >/dev/null 2>&1 || true
-          gh label create "hotwords:approved" --color 0E8A16 --description "审查完成，允许自动合并" >/dev/null 2>&1 || true
-
-      - name: 开 / 更新 PR
-        id: cpr
-        uses: peter-evans/create-pull-request@v6
-        with:
-          token: ${{ secrets.HOTWORDS_PAT || github.token }}
-          branch: bot/hotwords
-          base: main
-          title: "chore(hotwords): ${{ env.WEEK }} 热词入库"
-          commit-message: "chore(hotwords): ${{ env.WEEK }} 热词入库"
-          labels: hotwords
-          body: |
-            由 Issue #${{ github.event.issue.number }} 的勾选结果自动生成。
-
-            - 勾选的词写入 `hotwords/accepted.tsv`，再由 `build_dict.py` 生成 `wubi86_hot.dict.yaml`
-            - 取消勾选的词记入 `hotwords/rejected.json`，以后不再出现在候选里
-            - 合并后会自动关闭对应 Issue
-
-            Closes #${{ github.event.issue.number }}
-
-      - name: 审批通过则开启自动合并
-        if: contains(github.event.issue.labels.*.name, 'hotwords:approved')
-        env:
-          GH_TOKEN: ${{ secrets.HOTWORDS_PAT || github.token }}
+      - name: 提交词表
         run: |
           set -euo pipefail
-          PR=$(gh pr list --head bot/hotwords --state open --json number --jq '.[0].number')
-          if [ -z "${PR}" ]; then
-            echo "没有找到 PR，跳过"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hotwords/accepted.tsv hotwords/rejected.json
+          if git diff --cached --quiet; then
+            echo "词表没有变化，跳过提交"
             exit 0
           fi
-          gh pr merge "${PR}" --squash --auto || gh pr merge "${PR}" --squash
+          ADDED=$(git diff --cached --numstat hotwords/accepted.tsv | awk '{print $1}' || echo 0)
+          git commit -m "chore(hotwords): 收录 ${WEEK} 热词（新增 ${ADDED} 条）"
+          git push origin main

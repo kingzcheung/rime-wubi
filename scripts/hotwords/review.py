@@ -27,9 +27,10 @@ HEADER = """<!-- hotwords:auto week={week} -->
 **怎么审**：勾选 = 收进词库，不勾 = 丢弃（会写进 `hotwords/rejected.json`，以后不再出现）。
 
 - 没有标记的默认已勾选，觉得不该收就取消掉；
-- 带 ⚠️ 的默认没勾，确认能用再勾上。
+- 带 ⚠️ 的默认没勾，确认能用再勾上；
+- 改完**直接关闭这个 Issue**，机器人会按勾选结果生成 PR 并合并进码表。
 
-改完**直接保存 Issue 正文**，机器人会自动生成 PR。不用关闭这个 Issue，下次编辑还会重新算。
+⚠️ 一个都不勾直接关闭 = 什么都不做（防止误关导致整批被丢）。
 """
 
 
@@ -85,6 +86,9 @@ def cmd_apply(args):
     if not checked and not unchecked:
         print("Issue 正文里没有找到勾选项，什么都不做", file=sys.stderr)
         return 0
+    if not checked:
+        print("没有勾选任何词，本次不做改动；如果确实要全部丢弃，请手动改 rejected.json", file=sys.stderr)
+        return 0
 
     candidates = {r["word"]: r for r in C.read_tsv(args.candidates, C.CANDIDATE_COLUMNS)}
     accepted = C.read_tsv(C.ACCEPTED, C.ACCEPTED_COLUMNS)
@@ -115,6 +119,7 @@ def cmd_apply(args):
             }
         )
         accepted_words.add(word)
+        rejected.pop(word, None)  # 之前被拒过又重新勾上的，清掉记忆
         added += 1
         if word in candidates:
             candidates[word]["status"] = "accepted"

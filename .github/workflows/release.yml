@@ -33,13 +33,14 @@ jobs:
           ref: ${{ github.event.release.tag_name || github.event.inputs.tag }}
           fetch-depth: 0
 
-      - name: 校验热词码表
+      - name: 由词表生成热词码表
         run: |
           set -euo pipefail
-          python3 scripts/hotwords/build_dict.py --check
+          # 码表不进仓库，发布时按 hotwords/accepted.tsv 现场生成并接进主码表
+          python3 scripts/hotwords/build_dict.py
           if [ -f wubi86_hot.dict.yaml ]; then
-            COUNT=$(grep -cv '^#' wubi86_hot.dict.yaml || true)
-            echo "热词码表共 ${COUNT} 行（含表头）"
+            ENTRIES=$(grep -c $'\t' wubi86_hot.dict.yaml || true)
+            echo "热词码表 ${ENTRIES} 条"
           fi
 
       - name: 打包配置并生成 SHA-256

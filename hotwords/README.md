@@ -2,14 +2,15 @@
 
 每天从几个公开接口抓新闻/热榜，交给 DeepSeek 整理成「热词 / 流行词」，去掉码表里已有的词，
 每周生成一个勾选 Issue 给人审；你只负责**剔词**，勾完关闭 Issue 就把词表存进仓库。
-真正的码表不提交（`wubi86_hot.dict.yaml` 五笔 + `pinyin_hot.dict.yaml` 拼音），
-**release 时**由词表现场生成、自动接进主码表并随压缩包分发。
+热词不单独建表：**release 时**把词表并进现有的扩展词库
+（`wubi86_extra.dict.yaml` 五笔、`pinyin_simp_ext.dict.yaml` 拼音），随扩展包分发。
+这两个词库本来就被主码表 import，所以不用改任何 `import_tables`。
 
 ```
 每天 06:17   collect workflow ──► hotwords/data 分支（corpus.tsv + candidates.tsv）
 每周一 09:07 review  workflow ──► 开 Issue「热词候选 · 2026-W49」（勾选清单）
 你勾完并关闭 Issue ──► 写 accepted.tsv / rejected.json ──► 直接提交 main（只有词，没有码）
-release     ──► build_dict.py 生成 wubi86_hot（五笔）+ pinyin_hot（拼音）──► 打包 zip
+release     ──► merge_extra.py 把热词并进 wubi86_extra / pinyin_simp_ext ──► 打包 zip
 ```
 
 ## 文件
@@ -43,7 +44,8 @@ release     ──► build_dict.py 生成 wubi86_hot（五笔）+ pinyin_hot（
 
 一个词都不勾就关闭 → 什么都不做（防止误关把整批丢光）。
 想反悔：重开 Issue → 改勾选 → 再关闭，已收录的词不会重复加。
-想现在就看看码表长什么样：本地跑 `python3 scripts/hotwords/build_dict.py`，会同时生成五笔表和拼音表。
+想现在就看看效果：本地跑 `python3 scripts/hotwords/merge_extra.py`，
+`git diff wubi86_extra.dict.yaml` 就能看到多出来的「## 热词」分组。
 
 只有带 `hotwords` 标签、且由人关闭的 Issue 才会触发，机器人合并且自动关闭的 Issue 不会重复跑。
 
@@ -62,11 +64,10 @@ python3 scripts/hotwords/fetch.py --preview 30
 # 手动跑一遍审查结果（只落词表）
 python3 scripts/hotwords/review.py render --week 2026-W49 --out /tmp/issue.md
 python3 scripts/hotwords/review.py apply  --body /tmp/issue.md --week 2026-W49
-python3 scripts/hotwords/build_dict.py --validate
+python3 scripts/hotwords/merge_extra.py --validate
 
-# 本地生成发布用的码表（release 里做的就是这一步）
-python3 scripts/hotwords/build_dict.py
-#   → wubi86_hot.dict.yaml（五笔） + pinyin_hot.dict.yaml（拼音）
+# 本地把热词并进扩展词库（release 里做的就是这一步，改动可用 git diff 看到）
+python3 scripts/hotwords/merge_extra.py
 ```
 
 ## 加一个采集源
@@ -93,9 +94,8 @@ hot = ["hot_value"]
 - 大模型只抽词、不做最终决定：所有词都要在当天原文里出现过（防幻觉），并且必须过人工勾选。
 - 关闭 Issue 就触发，所以别把 Issue 当草稿箱关掉；只会读关闭那一刻的正文。
 - 合并是 squash 到 main 的单提交，出问题 `git revert` 一个 commit 就能回退整批。
-- 两张码表都不在仓库里（见 `.gitignore`），每次 release 现场生成；
-  直接用 git clone 的用户拿不到热词，需要自己跑一次 `build_dict.py`，或者用 Release 里的压缩包。
-- 改词只改 `hotwords/accepted.tsv`，不要手改 `wubi86.dict.yaml` / `pinyin_simp.dict.yaml`
-  的 `import_tables`（release 会自动接上 `- wubi86_hot` 和 `- pinyin_hot`）。
+- 热词只进 Release 的扩展包，仓库里的 `wubi86_extra.dict.yaml` / `pinyin_simp_ext.dict.yaml`
+  保持不含热词；直接用 git clone 的用户要自己跑一次 `merge_extra.py`。
+- 基本包和扩展包解压后都是同名目录 `rime-wubi-<tag>/`，换包直接覆盖。
 - 拼音取的是每个字**权重最高**的读音，多音字（如「重」取 zhong）在热词里偶尔会读错，
   遇到就手工改 `accepted.tsv` 之外没别的办法——先这样，量不大。

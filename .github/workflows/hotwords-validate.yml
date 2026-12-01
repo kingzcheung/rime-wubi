@@ -1,15 +1,17 @@
 name: Hotwords Validate
 
-# 任何改动热词相关文件的 PR 都要过这一关：
-# 词表本身要合法、每个词都能算出五笔码（码表是 release 时才生成的产物）。
+# 改动热词相关文件时校验两件事：
+# 1. accepted.tsv 里每个词都能算出五笔码和拼音码
+# 2. 合并演练能真的把热词写进扩展词库（release 里跑的是同一段逻辑）
 on:
   pull_request:
     paths:
       - "hotwords/**"
       - "scripts/hotwords/**"
-      - "wubi86_hot.dict.yaml"
-      - "wubi86.dict.yaml"
+      - "wubi86_extra.dict.yaml"
+      - "pinyin_simp_ext.dict.yaml"
       - ".github/workflows/hotwords-*.yml"
+      - ".github/workflows/release.yml"
   workflow_dispatch:
 
 permissions:
@@ -24,45 +26,15 @@ jobs:
       - name: Python 语法检查
         run: python3 -m py_compile scripts/hotwords/*.py
 
-      - name: 词表校验
-        run: python3 scripts/hotwords/build_dict.py --validate
+      - name: 词表校验（五笔 + 拼音）
+        run: python3 scripts/hotwords/merge_extra.py --validate
 
-      - name: 码表格式检查
+      - name: 合并演练
         run: |
-          python3 - <<'PY'
-          import re
-          import sys
-          from pathlib import Path
-
-          hot = Path("wubi86_hot.dict.yaml")
-          if not hot.exists():
-              print("没有热词码表，跳过")
-              raise SystemExit(0)
-
-          lines = hot.read_text(encoding="utf-8").splitlines()
-          start = next((i + 1 for i, line in enumerate(lines) if line.strip() == "..."), 0)
-
-          seen, errors = set(), []
-          for number, line in enumerate(lines[start:], start + 1):
-              if not line.strip() or line.startswith("#"):
-                  continue
-              parts = line.split("\t")
-              if len(parts) != 3:
-                  errors.append(f"第 {number} 行不是 3 列：{line!r}")
-                  continue
-              word, code, weight = parts
-              if not re.fullmatch(r"[\u4e00-\u9fff]{2,8}", word):
-                  errors.append(f"第 {number} 行词条不合法：{word!r}")
-              if not re.fullmatch(r"[a-y]{1,4}", code):
-                  errors.append(f"第 {number} 行编码不合法：{code!r}")
-              if not weight.isdigit():
-                  errors.append(f"第 {number} 行权重不是整数：{weight!r}")
-              if word in seen:
-                  errors.append(f"第 {number} 行重复词条：{word!r}")
-              seen.add(word)
-
-          if errors:
-              print("\n".join(errors[:30]), file=sys.stderr)
-              raise SystemExit(1)
-          print(f"格式检查通过：{len(seen)} 条")
-          PY
+          set -euo pipefail
+          python3 scripts/hotwords/merge_extra.py
+          grep -q '^## 热词$' wubi86_extra.dict.yaml
+          grep -q '^# \[hotwords\]' pinyin_simp_ext.dict.yaml
+          echo "合并演练通过：$(git diff --numstat wubi86_extra.dict.yaml pinyin_simp_ext.dict.yaml | awk '{a+=$1} END{print a+0}') 行新增"
+          # 演练完还原，保持工作区干净
+          git checkout -- wubi86_extra.dict.yaml pinyin_simp_ext.dict.yaml

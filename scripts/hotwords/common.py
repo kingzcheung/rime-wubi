@@ -13,10 +13,8 @@ HOT = ROOT / "hotwords"
 
 DICT = ROOT / "wubi86.dict.yaml"
 EXTRA = ROOT / "wubi86_extra.dict.yaml"
-HOT_DICT = ROOT / "wubi86_hot.dict.yaml"
-
 PINYIN_DICT = ROOT / "pinyin_simp.dict.yaml"
-PINYIN_HOT = ROOT / "pinyin_hot.dict.yaml"
+PINYIN_EXT = ROOT / "pinyin_simp_ext.dict.yaml"
 
 CANDIDATES = HOT / "candidates.tsv"
 CORPUS = HOT / "corpus.tsv"
@@ -170,7 +168,7 @@ def word_pinyin(word, char_pinyin):
 def known_words(extra_paths=()):
     """已经在码表/候选/已收录里的词，抽词时直接排除。"""
     known = set()
-    for path in (DICT, EXTRA, HOT_DICT) + tuple(extra_paths):
+    for path in (DICT, EXTRA, PINYIN_EXT) + tuple(extra_paths):
         path = Path(path)
         if not path.exists():
             continue

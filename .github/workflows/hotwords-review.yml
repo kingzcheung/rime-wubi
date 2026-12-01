@@ -101,7 +101,7 @@ jobs:
             --body /tmp/issue.md \
             --candidates /tmp/candidates.tsv \
             --week "${{ env.WEEK }}"
-          python3 scripts/hotwords/build_dict.py --validate
+          python3 scripts/hotwords/merge_extra.py --validate
 
       - name: 提交词表
         run: |

@@ -63,6 +63,14 @@ __Linux: Ubuntu__
 └── macOS-双击复制文件内容.command           # 脚本 - macOS 一键复制配置到 Rime 目录
 ```
 
+### 热词码表（自动更新）
+
+`wubi86_hot.dict.yaml` 由 `hotwords/` 下的词表生成，主码表通过 `import_tables` 合并它。
+每天由 GitHub Actions 抓取公开热榜、交给大模型抽出热词/流行词，每周生成一个勾选 Issue
+给人审；审查通过后自动合并并重新生成码表，release 时随配置一起打包。
+
+审查流程、加源方式、本地调试见 [hotwords/README.md](hotwords/README.md)。
+
 ## 四、安装
 
 ### 1. 鼠须管（macOS）

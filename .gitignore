@@ -10,3 +10,7 @@ luna_pinyin.userdb/*
 wubi86_jidian.userdb
 user.txt
 pinyin_simp.userdb/*
+
+# Python
+__pycache__/
+*.pyc

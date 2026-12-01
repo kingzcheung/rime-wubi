@@ -1,0 +1,86 @@
+name: Hotwords Collect
+
+# 每天采集热词源 → 更新 hotwords/ 数据分支。
+# 这里不碰 main，也不开 PR：采集和审查完全解耦。
+on:
+  schedule:
+    - cron: "17 22 * * *" # 每天 06:17（北京时间）
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "回填天数（0 = 只抓当天）"
+        default: "0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hotwords-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    env:
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: 切到数据分支
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin hotwords/data >/dev/null 2>&1; then
+            git fetch origin hotwords/data
+            git switch hotwords/data
+          else
+            echo "数据分支还不存在，从 main 建一个"
+            git switch -c hotwords/data
+          fi
+
+      - name: 同步 main 上的审查记忆
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          for f in hotwords/accepted.tsv hotwords/rejected.json hotwords/blocklist.txt; do
+            if git cat-file -e "origin/main:${f}" 2>/dev/null; then
+              git show "origin/main:${f}" > "${f}"
+            fi
+          done
+
+      - name: 采集并抽词
+        run: |
+          set -euo pipefail
+          DAYS="${{ inputs.days || 0 }}"
+          python3 scripts/hotwords/fetch.py --days "${DAYS}"
+
+      - name: 提交数据分支
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hotwords/corpus.tsv hotwords/candidates.tsv
+          if git diff --cached --quiet; then
+            echo "没有变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore(hotwords): 采集 $(date -u +%F)"
+          git push origin hotwords/data
+
+      - name: 输出摘要
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          path = pathlib.Path("hotwords/candidates.tsv")
+          if not path.exists():
+              raise SystemExit(0)
+          rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()[1:] if line.strip()]
+          pending = [r for r in rows if len(r) > 8 and r[8] == "pending"]
+          print(f"候选总数 {len(rows)}，待审 {len(pending)}")
+          for row in pending[:10]:
+              print("  ", row[0], row[1], f"{row[5]}天", row[7])
+          PY

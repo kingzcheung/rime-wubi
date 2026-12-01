@@ -1,0 +1,68 @@
+name: Hotwords Validate
+
+# 任何改动热词相关文件的 PR 都要过这一关：
+# 码表必须与 hotwords/accepted.tsv 完全一致（防止有人手改码表导致和词表脱节）。
+on:
+  pull_request:
+    paths:
+      - "hotwords/**"
+      - "scripts/hotwords/**"
+      - "wubi86_hot.dict.yaml"
+      - "wubi86.dict.yaml"
+      - ".github/workflows/hotwords-*.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python 语法检查
+        run: python3 -m py_compile scripts/hotwords/*.py
+
+      - name: 码表与 accepted.tsv 一致性
+        run: python3 scripts/hotwords/build_dict.py --check
+
+      - name: 码表格式检查
+        run: |
+          python3 - <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          hot = Path("wubi86_hot.dict.yaml")
+          if not hot.exists():
+              print("没有热词码表，跳过")
+              raise SystemExit(0)
+
+          lines = hot.read_text(encoding="utf-8").splitlines()
+          start = next((i + 1 for i, line in enumerate(lines) if line.strip() == "..."), 0)
+
+          seen, errors = set(), []
+          for number, line in enumerate(lines[start:], start + 1):
+              if not line.strip() or line.startswith("#"):
+                  continue
+              parts = line.split("\t")
+              if len(parts) != 3:
+                  errors.append(f"第 {number} 行不是 3 列：{line!r}")
+                  continue
+              word, code, weight = parts
+              if not re.fullmatch(r"[\u4e00-\u9fff]{2,8}", word):
+                  errors.append(f"第 {number} 行词条不合法：{word!r}")
+              if not re.fullmatch(r"[a-y]{1,4}", code):
+                  errors.append(f"第 {number} 行编码不合法：{code!r}")
+              if not weight.isdigit():
+                  errors.append(f"第 {number} 行权重不是整数：{weight!r}")
+              if word in seen:
+                  errors.append(f"第 {number} 行重复词条：{word!r}")
+              seen.add(word)
+
+          if errors:
+              print("\n".join(errors[:30]), file=sys.stderr)
+              raise SystemExit(1)
+          print(f"格式检查通过：{len(seen)} 条")
+          PY

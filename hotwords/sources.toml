@@ -1,0 +1,75 @@
+# 热词采集源配置
+# ---------------------------------------------------------------------------
+# 每个 [[sources]] 就是一个接口。任何一个源失联只会被跳过，不会让任务失败。
+# 新增源只需复制一段改字段，不用改代码。
+#
+#   name   : 显示名，会写进词表来源列
+#   kind   : "daily" = 每天一份的新闻/日报（长句，需要抽词）
+#            "list"  = 热榜（短标题，可直接当词条）
+#   url    : 接口地址（GET）
+#   static : （kind=daily 可选）按日期回填的静态地址，{date} 会被替换成 YYYY-MM-DD
+#   items  : 从 JSON 取条目数组的点号路径，如 "data" / "data.news" / "result.0.items"
+#   title  : 文本字段名，按顺序取第一个存在的（kind=list 必填）
+#   hot    : 热度字段名，按顺序取第一个存在的（可选）
+#   strip  : 对文本依次执行的正则清洗（可选）
+#   delay  : 请求后的等待秒数，用来避开限流（可选，默认 2）
+#   enabled: 设为 false 可临时停用
+# ---------------------------------------------------------------------------
+
+[defaults]
+timeout = 12
+retries = 2
+headers = { "User-Agent" = "rime-wubi-hotwords/1.0 (+https://github.com/kingzcheung/rime-wubi)", "Accept" = "application/json, text/plain, */*" }
+
+# 每日新闻，长句语料 —— 用来做新词发现（跨天重复出现 = 真热词）
+[[sources]]
+name = "60秒新闻"
+kind = "daily"
+url = "https://60s.viki.moe/v2/60s"
+static = "https://60s-static.viki.moe/60s/{date}.json"
+items = "data.news"
+delay = 2
+
+# 微博热搜，短标题可以直接当词条（"上海地铁"、"低空经济" 这种）
+[[sources]]
+name = "微博热搜"
+kind = "list"
+url = "https://60s.viki.moe/v2/weibo"
+items = "data"
+title = ["title", "word"]
+hot = ["hot_value", "hot"]
+strip = ["^#", "#$", "\\[.*?\\]"]
+delay = 3
+
+# 知乎热榜，问题式长标题，需要抽词；命中率比微博低，作为交叉验证源
+[[sources]]
+name = "知乎热榜"
+kind = "list"
+url = "https://60s.viki.moe/v2/zhihu"
+items = "data"
+title = ["title", "name"]
+hot = ["hot_value", "hot_value_desc"]
+delay = 3
+
+# AI 热榜（AI 新闻聚合）。接口要求带这个 User-Agent，否则会被拒。
+[[sources]]
+name = "AI热榜"
+kind = "list"
+url = "https://aihot.news/api/v1/items?mode=selected&window=24h&limit=20"
+items = "items"
+title = ["title", "originalTitle"]
+body = ["summary"]
+hot = ["score"]
+headers = { "User-Agent" = "aihot-api/2.0.0 aihot-actor/ef1b61d8-4821-4888-aad6-ce786b54e31b", "Accept" = "application/json", "Accept-Encoding" = "gzip" }
+delay = 2
+
+# 以下源在该站点会触发 Cloudflare 限流（error code: 1015），默认停用；
+# 想用就换成自己的接口或自建聚合（DailyHotApi）。
+[[sources]]
+name = "百度热搜"
+kind = "list"
+url = "https://60s.viki.moe/v2/baidu"
+items = "data"
+title = ["title", "word"]
+hot = ["hot_value", "hot"]
+enabled = false

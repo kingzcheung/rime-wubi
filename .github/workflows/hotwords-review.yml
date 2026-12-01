@@ -1,0 +1,139 @@
+name: Hotwords Review
+
+# 每周把候选渲染成一个勾选 Issue；你改完勾选，机器人自动把结果做成 PR。
+# 打上 hotwords:approved 标签后自动合并。
+on:
+  schedule:
+    - cron: "7 1 * * 1" # 每周一 09:07（北京时间）
+  workflow_dispatch:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: hotwords-review
+  cancel-in-progress: false
+
+jobs:
+  weekly-issue:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: 取数据分支的候选表
+        run: |
+          set -euo pipefail
+          if git fetch origin hotwords/data; then
+            git show origin/hotwords/data:hotwords/candidates.tsv > /tmp/candidates.tsv
+          else
+            echo "数据分支还不存在，用空表"
+            printf 'word\tsources\theat\tfirst_seen\tlast_seen\tdays\tscore\tflags\tstatus\n' > /tmp/candidates.tsv
+          fi
+
+      - name: 渲染审查清单
+        run: |
+          set -euo pipefail
+          WEEK="$(date -u +%G-W%V)"
+          echo "WEEK=${WEEK}" >> "$GITHUB_ENV"
+          python3 scripts/hotwords/review.py render --week "$WEEK" --candidates /tmp/candidates.tsv --out /tmp/issue.md
+
+      - name: 创建 Issue
+        env:
+          GH_TOKEN: ${{ secrets.HOTWORDS_PAT || github.token }}
+        run: |
+          set -euo pipefail
+          if grep -q '待审 \*\*0\*\*' /tmp/issue.md; then
+            echo "本周没有待审候选，跳过"
+            exit 0
+          fi
+          gh label create hotwords --color BFDADC --description "热词审查" >/dev/null 2>&1 || true
+          gh label create "hotwords:approved" --color 0E8A16 --description "审查完成，允许自动合并" >/dev/null 2>&1 || true
+          EXISTS=$(gh issue list --state open --label hotwords --search "热词候选 · ${WEEK} in:title" --json number --jq 'length')
+          if [ "${EXISTS}" != "0" ]; then
+            echo "本周 Issue 已存在，跳过"
+            exit 0
+          fi
+          gh issue create --title "热词候选 · ${WEEK}" --body-file /tmp/issue.md --label hotwords
+
+  apply-review:
+    # 只在人改动了带 hotwords 标签的 Issue 时跑；机器人自己的编辑不算
+    if: |
+      github.event_name == 'issues' &&
+      contains(github.event.issue.labels.*.name, 'hotwords') &&
+      github.event.sender.type == 'User'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: 准备候选表与 Issue 正文
+        run: |
+          set -euo pipefail
+          if git fetch origin hotwords/data; then
+            git show origin/hotwords/data:hotwords/candidates.tsv > /tmp/candidates.tsv
+          else
+            printf 'word\tsources\theat\tfirst_seen\tlast_seen\tdays\tscore\tflags\tstatus\n' > /tmp/candidates.tsv
+          fi
+          jq -r '.issue.body // ""' "$GITHUB_EVENT_PATH" > /tmp/issue.md
+          WEEK=$(grep -o 'week=[0-9]\{4\}-W[0-9]\{2\}' /tmp/issue.md | head -1 | cut -d= -f2 || true)
+          if [ -z "${WEEK}" ]; then WEEK="$(date -u +%G-W%V)"; fi
+          echo "WEEK=${WEEK}" >> "$GITHUB_ENV"
+          git switch -c bot/hotwords
+
+      - name: 应用勾选结果
+        run: |
+          set -euo pipefail
+          python3 scripts/hotwords/review.py apply \
+            --body /tmp/issue.md \
+            --candidates /tmp/candidates.tsv \
+            --week "${{ env.WEEK }}"
+          python3 scripts/hotwords/build_dict.py
+
+      - name: 确保标签存在
+        env:
+          GH_TOKEN: ${{ secrets.HOTWORDS_PAT || github.token }}
+        run: |
+          gh label create hotwords --color BFDADC --description "热词审查" >/dev/null 2>&1 || true
+          gh label create "hotwords:approved" --color 0E8A16 --description "审查完成，允许自动合并" >/dev/null 2>&1 || true
+
+      - name: 开 / 更新 PR
+        id: cpr
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.HOTWORDS_PAT || github.token }}
+          branch: bot/hotwords
+          base: main
+          title: "chore(hotwords): ${{ env.WEEK }} 热词入库"
+          commit-message: "chore(hotwords): ${{ env.WEEK }} 热词入库"
+          labels: hotwords
+          body: |
+            由 Issue #${{ github.event.issue.number }} 的勾选结果自动生成。
+
+            - 勾选的词写入 `hotwords/accepted.tsv`，再由 `build_dict.py` 生成 `wubi86_hot.dict.yaml`
+            - 取消勾选的词记入 `hotwords/rejected.json`，以后不再出现在候选里
+            - 合并后会自动关闭对应 Issue
+
+            Closes #${{ github.event.issue.number }}
+
+      - name: 审批通过则开启自动合并
+        if: contains(github.event.issue.labels.*.name, 'hotwords:approved')
+        env:
+          GH_TOKEN: ${{ secrets.HOTWORDS_PAT || github.token }}
+        run: |
+          set -euo pipefail
+          PR=$(gh pr list --head bot/hotwords --state open --json number --jq '.[0].number')
+          if [ -z "${PR}" ]; then
+            echo "没有找到 PR，跳过"
+            exit 0
+          fi
+          gh pr merge "${PR}" --squash --auto || gh pr merge "${PR}" --squash

@@ -33,6 +33,15 @@ jobs:
           ref: ${{ github.event.release.tag_name || github.event.inputs.tag }}
           fetch-depth: 0
 
+      - name: 校验热词码表
+        run: |
+          set -euo pipefail
+          python3 scripts/hotwords/build_dict.py --check
+          if [ -f wubi86_hot.dict.yaml ]; then
+            COUNT=$(grep -cv '^#' wubi86_hot.dict.yaml || true)
+            echo "热词码表共 ${COUNT} 行（含表头）"
+          fi
+
       - name: 打包配置并生成 SHA-256
         run: |
           set -euo pipefail
@@ -49,6 +58,8 @@ jobs:
           rsync -a \
             --exclude='.git/' \
             --exclude='.github/' \
+            --exclude='hotwords/' \
+            --exclude='scripts/' \
             --exclude='.gitignore' \
             --exclude='.DS_Store' \
             --exclude='build/' \

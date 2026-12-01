@@ -2,7 +2,7 @@
 """把 hotwords/accepted.tsv 里的词并进现有的扩展词库，发布时执行。
 
   wubi86_extra.dict.yaml     ← 五笔码（追加到 "## 热词" 分组）
-  pinyin_simp_ext.dict.yaml  ← 拼音码（追加到文件末尾的标记块）
+  pinyin_simp_extra.dict.yaml  ← 拼音码（追加到文件末尾的标记块）
 
 这两个词库本来就已被 wubi86.dict.yaml / pinyin_simp.dict.yaml import，
 所以合并之后不需要改任何 import_tables，也不需要新增码表文件。

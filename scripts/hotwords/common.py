@@ -14,7 +14,7 @@ HOT = ROOT / "hotwords"
 DICT = ROOT / "wubi86.dict.yaml"
 EXTRA = ROOT / "wubi86_extra.dict.yaml"
 PINYIN_DICT = ROOT / "pinyin_simp.dict.yaml"
-PINYIN_EXT = ROOT / "pinyin_simp_ext.dict.yaml"
+PINYIN_EXT = ROOT / "pinyin_simp_extra.dict.yaml"
 
 CANDIDATES = HOT / "candidates.tsv"
 CORPUS = HOT / "corpus.tsv"

@@ -45,6 +45,7 @@ __Linux: Ubuntu__
 ├── trime.custom.yaml                       # 配置文件 - 同文（for Android）输入法候选词界面
 ├── numbers.schema.yaml                     # 输入方案 - 大写数字
 ├── pinyin_simp.dict.yaml                   # 词库文件 - 简体拼音码表 - 五笔中拼音输入需要的
+├── pinyin_simp_extra.dict.yaml             # 词库文件 - 简体拼音扩展词库（release 扩展包会追加热词）
 ├── pinyin_simp.schema.yaml                 # 输入方案 - 简体拼音
 ├── symbols.yaml                            # 配置文件 - 特殊符号
 ├── wubi86.schema.yaml                      # 输入方案 - 五笔86
@@ -67,8 +68,8 @@ __Linux: Ubuntu__
 
 每天由 GitHub Actions 抓取公开热榜、交给大模型抽出热词/流行词，每周生成一个勾选 Issue
 给人审；勾完关闭 Issue 只把词表存进仓库。**release 时**把词表并进现有的扩展词库
-（`wubi86_extra.dict.yaml` 五笔、`pinyin_simp_ext.dict.yaml` 拼音），随扩展包分发——
-基本包里的这两份词库不含热词。
+（`wubi86_extra.dict.yaml` 五笔、`pinyin_simp_extra.dict.yaml` 拼音），随扩展包分发；
+基本包里这两个扩展词库和它们的 `import_tables` 引用都会被摘掉。
 
 审查流程、加源方式、本地调试见 [hotwords/README.md](hotwords/README.md)。
 
@@ -78,12 +79,13 @@ __Linux: Ubuntu__
 去 Rime 官网下载鼠须管，按步骤安装即可
 
 > **Release 有两个包，按需选一个：**
-> - `rime-wubi-<tag>.zip`：基本包，不含热词，码表小、稳定
-> - `rime-wubi-<tag>-extra.zip`：扩展包，在基本包基础上多两张热词表（五笔 + 拼音），
->   由发布时的词表生成，能打出「低空经济」「具身智能」这类新词
+> - `rime-wubi-<tag>.zip`：基本包，只有主码表（`wubi86` / `pinyin_simp`），
+>   已摘掉 `wubi86_extra`、`pinyin_simp_extra` 两个扩展词库，体积小、词条少
+> - `rime-wubi-<tag>-extra.zip`：扩展包，保留两个扩展词库，并在发布时把词表里的热词
+>   并进去，能打出「低空经济」「具身智能」这类新词
 >
-> 两个包都附 `.sha256`。热词表通过 `import_tables` 合并进主码表，
-> 不需要额外改 `*.schema.yaml`。
+> 两个包解压后目录同名，换包直接覆盖；都附 `.sha256`。热词是合并进扩展词库的，
+> 不需要额外改 `*.schema.yaml` 或 `import_tables`。
 
 1. 下载本仓库的五笔配置文件
 2. macOS 上的 鼠须管 配置文件存放目录是 `~/Library/Rime`，把下载后的`rime-wubi`内的所有文件移到 `Rime` 目录中，

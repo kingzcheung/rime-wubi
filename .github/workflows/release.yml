@@ -1,9 +1,9 @@
 name: Release Package
 
-# 发布 Release 时打两个包，内容结构完全一样，差别只在扩展词库：
-#   rime-wubi-<tag>.zip        基本包，扩展词库里不含热词
-#   rime-wubi-<tag>-extra.zip  扩展包，发布时把 hotwords/accepted.tsv 并进
-#                              wubi86_extra.dict.yaml / pinyin_simp_ext.dict.yaml
+# 发布 Release 时打两个包，解压后目录名相同，装哪个都直接覆盖：
+#   rime-wubi-<tag>.zip        基本包：只有主码表，摘掉 wubi86_extra / pinyin_simp_extra
+#   rime-wubi-<tag>-extra.zip  扩展包：保留扩展词库，并在发布时把 hotwords/accepted.tsv
+#                              里的热词并进 wubi86_extra / pinyin_simp_extra
 # 两个包都会生成 .sha256 方便校验。
 on:
   release:
@@ -37,7 +37,7 @@ jobs:
           ref: ${{ github.event.release.tag_name || github.event.inputs.tag }}
           fetch-depth: 0
 
-      - name: 打包基本包（不含热词）
+      - name: 打包基本包（不含扩展词库）
         run: |
           set -euo pipefail
           if [ -z "${TAG}" ]; then
@@ -58,16 +58,20 @@ jobs:
             --exclude='dist/' \
             ./ "dist/base/${NAME}/"
 
-          # 基本包里不能出现热词：分组名和拼音标记都算
-          if grep -q '^## 热词$' "dist/base/${NAME}/wubi86_extra.dict.yaml"; then
-            echo "::error::基本包的五笔扩展词库里混进了热词分组"
+          # 摘掉扩展词库：删文件 + 删 import_tables 引用
+          python3 scripts/hotwords/make_base.py --root "dist/base/${NAME}"
+
+          test ! -f "dist/base/${NAME}/wubi86_extra.dict.yaml"
+          test ! -f "dist/base/${NAME}/pinyin_simp_extra.dict.yaml"
+          if grep -q 'wubi86_extra' "dist/base/${NAME}/wubi86.dict.yaml"; then
+            echo "::error::基本包的主码表里还引用了 wubi86_extra"
             exit 1
           fi
-          if grep -q '^# \[hotwords\]' "dist/base/${NAME}/pinyin_simp_ext.dict.yaml"; then
-            echo "::error::基本包的拼音扩展词库里混进了热词块"
+          if grep -q 'pinyin_simp_extra' "dist/base/${NAME}/pinyin_simp.dict.yaml"; then
+            echo "::error::基本包的主拼音码表里还引用了 pinyin_simp_extra"
             exit 1
           fi
-          echo "基本包：$(ls "dist/base/${NAME}" | wc -l) 个文件，无热词"
+          echo "基本包：$(ls "dist/base/${NAME}" | wc -l) 个文件，无扩展词库、无热词"
 
       - name: 合并热词进扩展词库
         run: |
@@ -75,13 +79,13 @@ jobs:
           # 词表只存词，编码在这里按码表现算
           python3 scripts/hotwords/merge_extra.py
           grep -q '^## 热词$' wubi86_extra.dict.yaml
-          grep -q '^# \[hotwords\]' pinyin_simp_ext.dict.yaml
+          grep -q '^# \[hotwords\]' pinyin_simp_extra.dict.yaml
           WUBI=$(awk '/^## 热词$/{f=1;next} /^## /{f=0} f && NF' wubi86_extra.dict.yaml | wc -l)
-          PINYIN=$(awk '/^# \[hotwords\]/{f=1;next} f && NF' pinyin_simp_ext.dict.yaml | wc -l)
+          PINYIN=$(awk '/^# \[hotwords\]/{f=1;next} f && NF' pinyin_simp_extra.dict.yaml | wc -l)
           echo "合并结果：五笔 ${WUBI} 条，拼音 ${PINYIN} 条"
           [ "${WUBI}" -gt 0 ]
 
-      - name: 打包扩展包
+      - name: 打包扩展包（含扩展词库和热词）
         run: |
           set -euo pipefail
           mkdir -p "dist/extra/${NAME}"
@@ -96,15 +100,19 @@ jobs:
             --exclude='dist/' \
             ./ "dist/extra/${NAME}/"
 
+          test -f "dist/extra/${NAME}/wubi86_extra.dict.yaml"
+          test -f "dist/extra/${NAME}/pinyin_simp_extra.dict.yaml"
+          grep -q -- '- wubi86_extra' "dist/extra/${NAME}/wubi86.dict.yaml"
+          grep -q -- '- pinyin_simp_extra' "dist/extra/${NAME}/pinyin_simp.dict.yaml"
           grep -q '^## 热词$' "dist/extra/${NAME}/wubi86_extra.dict.yaml"
-          grep -q '^# \[hotwords\]' "dist/extra/${NAME}/pinyin_simp_ext.dict.yaml"
-          echo "扩展包：$(ls "dist/extra/${NAME}" | wc -l) 个文件，含热词"
+          grep -q '^# \[hotwords\]' "dist/extra/${NAME}/pinyin_simp_extra.dict.yaml"
+          echo "扩展包：$(ls "dist/extra/${NAME}" | wc -l) 个文件，含扩展词库和热词"
 
       - name: 压缩并生成 SHA-256
         run: |
           set -euo pipefail
           cd dist
-          # 两个包解压后都是同名目录，装哪个都直接覆盖
+          # 两个包解压后都是同名目录，换包直接覆盖
           ( cd base  && zip -rq "../${NAME}.zip" "${NAME}" )
           ( cd extra && zip -rq "../${NAME}-extra.zip" "${NAME}" )
           sha256sum "${NAME}.zip" > "${NAME}.zip.sha256"

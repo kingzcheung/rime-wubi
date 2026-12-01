@@ -9,7 +9,7 @@ on:
       - "hotwords/**"
       - "scripts/hotwords/**"
       - "wubi86_extra.dict.yaml"
-      - "pinyin_simp_ext.dict.yaml"
+      - "pinyin_simp_extra.dict.yaml"
       - ".github/workflows/hotwords-*.yml"
       - ".github/workflows/release.yml"
   workflow_dispatch:
@@ -34,7 +34,7 @@ jobs:
           set -euo pipefail
           python3 scripts/hotwords/merge_extra.py
           grep -q '^## 热词$' wubi86_extra.dict.yaml
-          grep -q '^# \[hotwords\]' pinyin_simp_ext.dict.yaml
-          echo "合并演练通过：$(git diff --numstat wubi86_extra.dict.yaml pinyin_simp_ext.dict.yaml | awk '{a+=$1} END{print a+0}') 行新增"
+          grep -q '^# \[hotwords\]' pinyin_simp_extra.dict.yaml
+          echo "合并演练通过：$(git diff --numstat wubi86_extra.dict.yaml pinyin_simp_extra.dict.yaml | awk '{a+=$1} END{print a+0}') 行新增"
           # 演练完还原，保持工作区干净
-          git checkout -- wubi86_extra.dict.yaml pinyin_simp_ext.dict.yaml
+          git checkout -- wubi86_extra.dict.yaml pinyin_simp_extra.dict.yaml

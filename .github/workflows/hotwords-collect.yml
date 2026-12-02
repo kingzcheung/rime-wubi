@@ -4,7 +4,9 @@ name: Hotwords Collect
 # 这里不碰 main，也不开 PR：采集和审查完全解耦。
 on:
   schedule:
-    - cron: "17 22 * * *" # 每天 06:17（北京时间）
+    # cron 是 UTC：15:07 UTC = 北京时间 23:07。
+    # 故意错开整点——GitHub 官方文档说整点前后是调度高峰，定时任务容易延迟甚至被丢弃。
+    - cron: "7 15 * * *"
   workflow_dispatch:
     inputs:
       days:

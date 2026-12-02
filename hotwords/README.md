@@ -7,7 +7,7 @@
 这两个词库本来就被主码表 import，所以不用改任何 `import_tables`。
 
 ```
-每天 06:17   collect workflow ──► hotwords/data 分支（corpus.tsv + candidates.tsv）
+每天 23:00   collect workflow ──► hotwords/data 分支（corpus.tsv + candidates.tsv）
 每周一 09:07 review  workflow ──► 开 Issue「热词候选 · 2026-W49」（勾选清单）
 你勾完并关闭 Issue ──► 写 accepted.tsv / rejected.json ──► 直接提交 main（只有词，没有码）
 release     ──► merge_extra.py 把热词并进 wubi86_extra / pinyin_simp_extra ──► 打包 zip

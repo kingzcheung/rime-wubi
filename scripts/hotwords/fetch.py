@@ -263,6 +263,7 @@ def main() -> int:
         discovered = discover_terms([r["text"] for r in corpus], known, blocklist)
 
     print(f"[info] 语料 {len(corpus)} 条，本轮 {len(discovered)} 个候选词")
+    print(f"[info] 已按现有词表排除：{len(known)} 条词 / {len(rejected)} 条黑历史")
 
     # 4. 生成候选行（用窗口内的命中情况算来源数、天数、热度）
     previous = {row["word"]: row for row in C.read_tsv(C.CANDIDATES, C.CANDIDATE_COLUMNS)}

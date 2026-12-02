@@ -48,7 +48,8 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin main
-          for f in hotwords/accepted.tsv hotwords/rejected.json hotwords/blocklist.txt; do
+          for f in hotwords/accepted.tsv hotwords/rejected.json hotwords/blocklist.txt \
+                   wubi86.dict.yaml wubi86_extra.dict.yaml pinyin_simp.dict.yaml pinyin_simp_extra.dict.yaml; do
             if git cat-file -e "origin/main:${f}" 2>/dev/null; then
               git show "origin/main:${f}" > "${f}"
             fi

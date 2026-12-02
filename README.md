@@ -66,8 +66,8 @@ __Linux: Ubuntu__
 
 ### 热词码表（自动更新）
 
-每天由 GitHub Actions 抓取公开热榜、交给大模型抽出热词/流行词，每周生成一个勾选 Issue
-给人审；勾完关闭 Issue 只把词表存进仓库。**release 时**把词表并进现有的扩展词库
+每天 23:07 由 GitHub Actions 抓取公开热榜、交给大模型抽出热词/流行词，23:20 生成一个
+勾选 Issue 给人审（上一份没处理会被覆盖）；勾完关闭 Issue 只把词表存进仓库。**release 时**把词表并进现有的扩展词库
 （`wubi86_extra.dict.yaml` 五笔、`pinyin_simp_extra.dict.yaml` 拼音），随扩展包分发；
 基本包里这两个扩展词库和它们的 `import_tables` 引用都会被摘掉。
 

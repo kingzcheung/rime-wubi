@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """把候选词渲染成 Issue 勾选清单，并把勾选结果写回词表。
 
-  python3 scripts/hotwords/review.py render --week 2026-W49 --out issue.md
-  python3 scripts/hotwords/review.py apply  --body issue.md --week 2026-W49
+  python3 scripts/hotwords/review.py render --batch 2026-12-02 --out issue.md
+  python3 scripts/hotwords/review.py apply  --body issue.md --batch 2026-12-02
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ import common as C  # noqa: E402
 TZ = timezone(timedelta(hours=8))
 LINE_RE = re.compile(r"^- \[([ xX])\]\s+([\u4e00-\u9fff]{2,8})")
 
-HEADER = """<!-- hotwords:auto week={week} -->
-## 热词候选 · {week}
+HEADER = """<!-- hotwords:auto batch={batch} -->
+## 热词候选 · {batch}
 
 待审 **{count}** 条，其中 **{flagged}** 条标了 ⚠️。
 
@@ -28,9 +28,10 @@ HEADER = """<!-- hotwords:auto week={week} -->
 
 - 没有标记的默认已勾选，觉得不该收就取消掉；
 - 带 ⚠️ 的默认没勾，确认能用再勾上；
-- 改完**直接关闭这个 Issue**，机器人会按勾选结果生成 PR 并合并进码表。
+- 勾完**直接关闭这个 Issue**，机器人按勾选结果写进词表。
 
-⚠️ 一个都不勾直接关闭 = 什么都不做（防止误关导致整批被丢）。
+⚠️ 这个 Issue 每天 23:20 会被当天的候选**覆盖**（勾选会重置）；
+不勾任何词就关闭 = 什么都不做（防止误关导致整批被丢）。
 """
 
 
@@ -52,7 +53,7 @@ def cmd_render(args):
 
     lines = [
         HEADER.format(
-            week=args.week,
+            batch=args.batch,
             count=len(selected),
             flagged=sum(1 for r in selected if r.get("flags")),
         )
@@ -116,7 +117,7 @@ def cmd_apply(args):
             {
                 "word": word,
                 "weight": weight_of(row),
-                "batch": args.week,
+                "batch": args.batch,
                 "added": today_iso(),
             }
         )
@@ -150,15 +151,14 @@ def cmd_apply(args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["render", "apply"])
-    parser.add_argument("--week", default="")
+    parser.add_argument("--batch", "--week", dest="batch", default="")
     parser.add_argument("--out", default="issue.md")
     parser.add_argument("--body", default="issue.md")
     parser.add_argument("--limit", type=int, default=60)
     parser.add_argument("--candidates", default=str(C.CANDIDATES))
     args = parser.parse_args()
-    if not args.week:
-        iso = datetime.now(TZ).isocalendar()
-        args.week = f"{iso.year}-W{iso.week:02d}"
+    if not args.batch:
+        args.batch = today_iso()
 
     if args.command == "render":
         return cmd_render(args)

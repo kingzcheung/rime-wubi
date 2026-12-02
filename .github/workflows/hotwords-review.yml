@@ -1,11 +1,12 @@
 name: Hotwords Review
 
-# 每周把候选渲染成一个勾选 Issue；你勾完直接关闭 Issue，
-# 机器人只把勾选结果写进词表并提交（不生成码表）。
-# 码表是发布时的构建产物，由 release workflow 现场生成。
+# 每天 23:20（北京时间）把待审候选渲染成一个勾选 Issue。
+# 上一份还没处理就会被当天的候选直接覆盖（勾选重置），不会越积越多。
+# 勾完关闭 Issue，机器人只把词表写进仓库，不生成码表。
 on:
   schedule:
-    - cron: "7 1 * * 1" # 每周一 09:07（北京时间）
+    # cron 是 UTC：15:20 UTC = 北京时间 23:20，排在采集（23:07）之后
+    - cron: "20 15 * * *"
   workflow_dispatch:
   issues:
     types: [closed]
@@ -19,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  weekly-issue:
+  daily-issue:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
@@ -44,26 +45,36 @@ jobs:
       - name: 渲染审查清单
         run: |
           set -euo pipefail
-          WEEK="$(date -u +%G-W%V)"
-          echo "WEEK=${WEEK}" >> "$GITHUB_ENV"
-          python3 scripts/hotwords/review.py render --week "$WEEK" --candidates /tmp/candidates.tsv --out /tmp/issue.md
+          BATCH="$(TZ=Asia/Shanghai date +%F)"
+          echo "BATCH=${BATCH}" >> "$GITHUB_ENV"
+          python3 scripts/hotwords/review.py render \
+            --batch "$BATCH" \
+            --candidates /tmp/candidates.tsv \
+            --limit 30 \
+            --out /tmp/issue.md
 
-      - name: 创建 Issue
+      - name: 创建或覆盖 Issue
         env:
           GH_TOKEN: ${{ secrets.HOTWORDS_PAT || github.token }}
         run: |
           set -euo pipefail
           if grep -q '待审 \*\*0\*\*' /tmp/issue.md; then
-            echo "本周没有待审候选，跳过"
+            echo "当前没有待审候选，跳过"
             exit 0
           fi
           gh label create hotwords --color BFDADC --description "热词审查" >/dev/null 2>&1 || true
-          EXISTS=$(gh issue list --state open --label hotwords --search "热词候选 · ${WEEK} in:title" --json number --jq 'length')
-          if [ "${EXISTS}" != "0" ]; then
-            echo "本周 Issue 已存在，跳过"
-            exit 0
+          EXIST=$(gh issue list --state open --label hotwords --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "${EXIST}" ]; then
+            gh issue edit "${EXIST}" \
+              --title "热词候选 · ${BATCH}" \
+              --body-file /tmp/issue.md >/dev/null
+            echo "已用 ${BATCH} 的候选覆盖 #${EXIST}（原勾选已重置）"
+          else
+            gh issue create \
+              --title "热词候选 · ${BATCH}" \
+              --body-file /tmp/issue.md \
+              --label hotwords
           fi
-          gh issue create --title "热词候选 · ${WEEK}" --body-file /tmp/issue.md --label hotwords
 
   apply-review:
     # 关闭带 hotwords 标签的 Issue 时跑：关闭 = 审核完成，只落词表
@@ -90,9 +101,9 @@ jobs:
             printf 'word\tsources\theat\tfirst_seen\tlast_seen\tdays\tscore\tflags\tstatus\n' > /tmp/candidates.tsv
           fi
           jq -r '.issue.body // ""' "$GITHUB_EVENT_PATH" > /tmp/issue.md
-          WEEK=$(grep -o 'week=[0-9]\{4\}-W[0-9]\{2\}' /tmp/issue.md | head -1 | cut -d= -f2 || true)
-          if [ -z "${WEEK}" ]; then WEEK="$(date -u +%G-W%V)"; fi
-          echo "WEEK=${WEEK}" >> "$GITHUB_ENV"
+          BATCH=$(grep -oE '(batch|week)=[0-9]{4}(-W[0-9]{2}|-[0-9]{2}-[0-9]{2})' /tmp/issue.md | head -1 | cut -d= -f2 || true)
+          if [ -z "${BATCH}" ]; then BATCH="$(TZ=Asia/Shanghai date +%F)"; fi
+          echo "BATCH=${BATCH}" >> "$GITHUB_ENV"
 
       - name: 应用勾选结果
         run: |
@@ -100,7 +111,7 @@ jobs:
           python3 scripts/hotwords/review.py apply \
             --body /tmp/issue.md \
             --candidates /tmp/candidates.tsv \
-            --week "${{ env.WEEK }}"
+            --batch "${{ env.BATCH }}"
           python3 scripts/hotwords/merge_extra.py --validate
 
       - name: 提交词表
@@ -114,5 +125,5 @@ jobs:
             exit 0
           fi
           ADDED=$(git diff --cached --numstat hotwords/accepted.tsv | awk '{print $1}' || echo 0)
-          git commit -m "chore(hotwords): 收录 ${WEEK} 热词（新增 ${ADDED} 条）"
+          git commit -m "chore(hotwords): 收录 ${BATCH} 热词（新增 ${ADDED} 条）"
           git push origin main

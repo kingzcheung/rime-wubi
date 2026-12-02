@@ -8,7 +8,7 @@
 
 ```
 每天 23:00   collect workflow ──► hotwords/data 分支（corpus.tsv + candidates.tsv）
-每周一 09:07 review  workflow ──► 开 Issue「热词候选 · 2026-W49」（勾选清单）
+每天 23:20   review  workflow ──► 开/覆盖 Issue「热词候选 · 2026-12-02」（勾选清单）
 你勾完并关闭 Issue ──► 写 accepted.tsv / rejected.json ──► 直接提交 main（只有词，没有码）
 release     ──► merge_extra.py 把热词并进 wubi86_extra / pinyin_simp_extra ──► 打包 zip
 ```
@@ -35,12 +35,14 @@ release     ──► merge_extra.py 把热词并进 wubi86_extra / pinyin_simp_
 
 ## 日常只有两个动作
 
-1. **每周一收到 Issue 「热词候选 · 2026-W49」**，正文是一串勾选框。
+1. **每天 23:20 收到 Issue 「热词候选 · 2026-12-02」**，正文是最多 30 条待审候选。
+   上一份没处理的话会被当天的候选**直接覆盖**（勾选重置），不会越积越多。
 2. **勾完直接关闭 Issue**（关闭 = 审核完成）：
    - 勾 = 收进词库，不勾 = 丢弃；
    - 无 ⚠️ 标记的默认已勾选，觉得不该收就取消；
    - 带 ⚠️（单一来源 / 偏长 / 缺全码）的默认没勾，确认能用再勾上；
-   - 关闭后机器人把勾选结果写进 `hotwords/accepted.tsv` 并提交到 main，**只存词，不算编码**。
+   - 关闭后机器人把勾选结果写进 `hotwords/accepted.tsv` 并提交到 main，**只存词，不算编码**；
+   - 没关就一直挂着，第二天 23:20 被新的候选覆盖。
 
 一个词都不勾就关闭 → 什么都不做（防止误关把整批丢光）。
 想反悔：重开 Issue → 改勾选 → 再关闭，已收录的词不会重复加。

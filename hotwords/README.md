@@ -51,6 +51,23 @@ release     ──► merge_extra.py 把热词并进 wubi86_extra / pinyin_simp_
 
 只有带 `hotwords` 标签、且由人关闭的 Issue 才会触发，机器人合并且自动关闭的 Issue 不会重复跑。
 
+## 定时任务没跑怎么办
+
+GitHub 自己的 `schedule` 不保证准时，遇到故障时可能延迟甚至丢弃（2026-12-02 就发生过一次
+Actions 大面积故障）。两个 workflow 都留了 `repository_dispatch` 后门，可以用任意免费 cron
+服务（如 cron-job.org）在每天 23:07 / 23:20 打一下补跑：
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer <你的 PAT>" \
+  -H "Accept: application/vnd.github+json" \
+  https://api.github.com/repos/kingzcheung/rime-wubi/dispatches \
+  -d '{"event_type":"hotwords-collect"}'   # 或 hotwords-review
+```
+
+PAT 需要 `Contents: write`（fine-grained）。没有外部服务时，直接在 Actions 页面点
+**Run workflow** 也是等效的。
+
 ## 本地调试
 
 ```bash

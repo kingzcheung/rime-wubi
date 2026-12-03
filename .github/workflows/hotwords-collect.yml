@@ -7,6 +7,10 @@ on:
     # cron 是 UTC：15:07 UTC = 北京时间 23:07。
     # 故意错开整点——GitHub 官方文档说整点前后是调度高峰，定时任务容易延迟甚至被丢弃。
     - cron: "7 15 * * *"
+  # 外部定时兜底：GitHub 自己的 schedule 偶尔会延迟/丢弃，
+  # 可以用任意 cron 服务打 repository_dispatch 补跑
+  repository_dispatch:
+    types: [hotwords-collect]
   workflow_dispatch:
     inputs:
       days:

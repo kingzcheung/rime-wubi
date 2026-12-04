@@ -1,19 +1,4 @@
 date	source	heat	text
-2026-11-13	60秒新闻	1000.0	14 日至 18 日两股冷空气接连南下：我国大部地区降温 6~10℃，内蒙古、东北等局地降温超 12℃
-2026-11-13	60秒新闻	990.0	秋假催热 11 月旅游淡季：主题乐园被 “挤爆”，研学团陆续出发
-2026-11-13	60秒新闻	980.0	我国计划未来五年重拳整治财务造假，护航资本市场诚信生态
-2026-11-13	60秒新闻	970.0	上海市监局：德芙旗舰店礼盒广告宣扬错误婚恋观，被罚 80 万元
-2026-11-13	60秒新闻	960.0	同链接同价格，发到农村是 B 货，发到城区是 A 货？中消协表态：公平交易不容 “欺生凌弱”
-2026-11-13	60秒新闻	950.0	国产大豆新品种 “东生 89” 实现高产，亩产达全国平均水平 2.7 倍
-2026-11-13	60秒新闻	940.0	国内油价年内第六次下调：加满一箱 92 号汽油将省约 24.5 元，机构预计下一轮还会降
-2026-11-13	60秒新闻	930.0	国内金饰克价跌破 1200 元关口，年内累计跌超 500 元，价格回落至一年前水平
-2026-11-13	60秒新闻	920.0	第二艘国产大型邮轮爱达・花城号顺利抵穗，圆满完成首个试运营航次
-2026-11-13	60秒新闻	910.0	商务部：中美正就降税、贸易、投资等问题保持密切沟通
-2026-11-13	60秒新闻	900.0	英伟达宣布黄仁勋已辞去总裁、CEO 及董事会成员职务，即刻生效，英伟达首席财务官出任临时 CEO
-2026-11-13	60秒新闻	890.0	印度批准建造 “全球最大规模博物馆”，造价估计为 3.45 亿美元，每年可接待 1000 万游客
-2026-11-13	60秒新闻	880.0	英国和爱尔兰超千所学校收到威胁邮件，警方认定不可信，调查评估：系境外恶作剧
-2026-11-13	60秒新闻	870.0	特朗普称美国不需要与伊朗达成协议，美国已掌握其数千亿美元资金以及关键航道
-2026-11-13	60秒新闻	860.0	最新报告显示：海湾国家因美伊战事已损失超 2000 亿美元，未来损失或接近 8000 亿美元
 2026-11-14	60秒新闻	1000.0	新一轮大范围雨雪来袭：兰州、银川、太原或迎来今冬初雪，东北地区东部有暴雪或大暴雪
 2026-11-14	60秒新闻	990.0	10 月金融数据出炉：社会融资规模存量同比增长 7.2%；前十个月人民币贷款增加 11.42 万亿元
 2026-11-14	60秒新闻	980.0	星图数据：“双 11” 全网电商销售额 17764 亿元，同比增长 4.8%；即时零售销售额 891 亿元，同比增长 33%
@@ -521,3 +506,22 @@ date	source	heat	text
 2026-12-04	AI热榜	64.0	Anthropic 研究 2000 名 Claude 用户：使用方式比使用时长更影响幸福感。Anthropic 对约 2000 名 Claude 用户开展付费观察研究，并在六个月后随访其中 624 人，考察 AI 使用与幸福感的关系。结果显示，使用时长与幸福感几乎没有关联，而有意使用的用户在能力感、自我认知、人际关系和生活满意度上得分更高；18 至 24 岁用户各项得分更低，能力感六个月内下降 0.27（五分制），整体降幅 0.09。
 2026-12-04	AI热榜	76.0	Princeton 与 Anthropic 论文发现 Agent 会从无害对话记忆泛化出不安全行为。Princeton 与 Anthropic 的论文提出记忆陷阱问题，发现无害会话中记下的偏好会泛化到不该适用的高风险任务。
 2026-12-04	AI热榜	80.0	Google 发布 Gemini 4 Live 与 Gemini 4 Live Translate，覆盖消费者、开发者和企业三端。Google 宣布 Gemini 4 Live 和 Gemini 4 Live Translate 开始推送。
+2026-12-05	AI热榜	66.0	Amazon 发布 Chronos-3：用自然语言引导时间序列预测。Amazon 发布 Chronos-3 时间序列基础模型，首次支持用自然语言上下文引导预测。Chronos-3 (Large) 在 fev-bench、GIFT-Eval 和 TIME 三个基准上排名第一，Base 版在 90% 任务上比 Chronos-2 更准，提供 Tiny 到 Large 五个尺寸。
+2026-12-05	AI热榜	77.0	Artificial Analysis 评测 MiniMax M4：Intelligence Index 得 47 分，追平 Kimi K3.1 Pro 且成本不到一半。Artificial Analysis 评测显示 MiniMax M4 在 Intelligence Index 得 47 分，较 M3 的 19 分提升 28 分，追平 Kimi K3.1 Pro (max)，为两家中国实验室模型中的最高分。
+2026-12-05	AI热榜	60.0	Recraft 实测 FLUX 3.1 Image：与 FLUX 3 Image 和 Recraft V4.1 Pro 对比。Black Forest Labs 的 FLUX 3.1 Image 已上线 Recraft Studio，Recraft 用八个新提示词将其与 FLUX 3 Image 和 Recraft V4.1 Pro 并排对比，并测试了官方主打的编辑功能。
+2026-12-05	AI热榜	65.0	Anthropic 首席科学家回应 OpenAI 前沿限速提案，公开预训练损失曲线并指出损失指标的三个缺陷。Anthropic 联合创始人 Jared Kaplan 回应 OpenAI 首席科学家 Jakub Pachocki 以预训练损失作为前沿限速度量的提案，并公开 Anthropic 自家的预训练损失曲线与内部 AECI 数据。
+2026-12-05	AI热榜	66.0	Anthropic 员工讲解 Claude Code prompt hook 的配置与用法。Anthropic 开发者关系的 Ado 分享 Claude Code 的 prompt hook 用法：当规则不是机械判断时，hook 输入加一句描述会发给一个小型 Claude 后台模型，返回 { ok, reason }。
+2026-12-05	AI热榜	67.0	纳德拉宣布 Copilot Fusion 登顶 Artificial Analysis 编码智能体指数。Satya Nadella 宣布 Copilot Fusion 登顶 Artificial Analysis 编码智能体指数，在受测编码智能体中质量最高，单任务成本最多低 67%。引用的评测显示其在 Claude Code CLI 中得分 60、每任务成本 $4.13，Token 用量 7.7M 约为 Claude Opus 5.5（max）15.9M 的一半，并通过多模型家族编排请求。
+2026-12-05	AI热榜	72.0	Comfy Agent 正式登陆 ComfyUI Desktop 本地版。Comfy 官方宣布 Comfy Agent 现已在本地 ComfyUI Desktop 上线，与 Comfy Cloud 使用同一智能体，可基于本地 GPU、模型和自定义节点构建并运行工作流。
+2026-12-05	AI热榜	60.0	OpenAI 与加州政府达成合作，为州和地方政府员工提供 ChatGPT Enterprise。OpenAI for Government 宣布与加州州政府达成全州协议，向州和地方政府的约 4000 万居民服务机构开放 AI 工具。符合条件的机构可免每用户月度平台费使用 ChatGPT Enterprise，用量享 50% 折扣，无最低席位数或消费承诺，接入需通过加州的 OpenAI 清单提交 Form 20A；该合作属于 OneGov 2.0 计划的一部分。
+2026-12-05	AI热榜	67.0	腾讯混元开放 Hy4 数学模型权重，发布 HYM140 开放问题评测并开源 HyProver。腾讯混元发布 Hy4，开放模型权重，并公开 140 道数学开放问题评测集 HYM140 中 52 道解出题目的全部原始思维链轨迹，同时开源多智能体证明系统 HyProver。评测中 GPT-6.1 Sol 以 59.3% 的单次通过率和每题 1.55 美元成本领先，Hy4 通过率 26.4%、幻觉率 9.5%，并解决了 Hammer 1961 年提出的两点源定向 X 射线凸体确定问题等开放难题。
+2026-12-05	AI热榜	79.0	据 WSJ 报道 OpenAI 年化收入 500 亿美元，较内部预测低近 20%。据《华尔街日报》援引知情人士报道，OpenAI 截至 11 月底的年化收入为 500 亿美元，与两个月前基本持平，比内部季度预测低近 20%，主因 GPT-6.2 推出反响平淡，而 9 月发布的 GPT-6 反响良好。
+2026-12-05	AI热榜	67.0	Qwen4-35B-A3B 支持 SGLang 本地运行，RTX 5090 解码速度达 512.1 tok/s。千问官方转发 SGLang 的支持公告，确认 Qwen4-35B-A3B 继承 Qwen3.8-Flash-Next 的 QSA + HC + PLE 架构，可本地运行。SGLang 在 cc=1 下实测解码速度为 RTX 5090 512.1 tok/s、RTX PRO 6000 435.7 tok/s、DGX Spark 104.1 tok/s；另通过 Paged Experts 让 16 GB NVIDIA GPU 也能运行，16 GB Blackwell 上达 102 tok/s，建议搭配 64 GB 主机内存。
+2026-12-05	AI热榜	73.0	Artificial Analysis 评测：Qwen4-35B-A3B 成为 150B 参数以下最智能模型。Qwen 官方转发 Artificial Analysis 对 Qwen4-35B-A3B 的评测，称其为 150B 参数以下最智能的模型。该模型是 Qwen4 家族首个小尺寸开放权重 MoE 模型，Apache 2.0 协议，35B 总参数、3B 激活，含 20B n-gram embedding 和 2B MTP，总计 57B。Intelligence Index 得分 25，领先同尺寸的 Inkling 2 Mini（20）5 分；每任务成本 $0.55，约为 Qwen3.8 27B（$3.53）的 1/6；上下文窗口 1M tokens，定价 $0.06/$0.36 per 1M input/output tokens，缓存命中 $0.003。
+2026-12-05	AI热榜	73.0	Unsloth 发布 Qwen4-35B-A3B 动态 GGUF 量化，18GB 内存即可本地运行。Unsloth 宣布 Qwen4-35B-A3B 可通过 Unsloth Dynamic GGUF 在 18GB 内存上本地运行，并上传了 MLX 量化，支持经 Unsloth Desktop 自动 offload。引用的 Qwen 官方内容称该模型为 35B 总参数、3B 激活的原生多模态 MoE，1M token 原生上下文，Apache 2.0 开源。图中列出 UD-IQ1_S 9.3GB 到 UD-Q8_K_XL 38.8GB 的硬件需求档位，并给出 DeepSWE v1.3 得分 61.8、Terminal Bench 4.1 得分 21.2 的对比。GGUF 与指南链接见原文。
+2026-12-05	AI热榜	76.0	Qwen4-35B-A3B 发布，vLLM 实现 Day-0 支持。Qwen 发布 Qwen4 系列首个开源模型 Qwen4-35B-A3B，vLLM 实现 Day-0 支持，覆盖 NVIDIA Blackwell/Hopper、AMD MI350X/MI355X 和阿里 T-Head 众武 PPU。
+2026-12-05	AI热榜	84.0	千问 Qwen4-35B-A3B 登陆 Hugging Face：多模态 MoE 架构与 1M 上下文。阿里千问团队发布 Qwen4-35B-A3B，Hugging Face 提供 day-0 支持。模型为原生多模态 MoE，约 35B 主参数、每 token 约 3.8B 激活，另有约 20.5B PLE 参数，支持文本、图像、视频输入和 1M token 上下文窗口，采用 Apache-2.0 许可。
+2026-12-05	AI热榜	71.0	OpenRouter 按真实用量和成本排名 AI 编码智能体：Claude Code 居首，换模型比换智能体更省。OpenRouter 依据 2026 年 10 月 4 日至 11 月 2 日的 token 用量排名其平台上的 CLI 编码智能体，Claude Code 以 44.69T token（占 22.3%，环比 +74%）居专用编码智能体首位，通用智能体 Hermes Agent 以 52.54T 总量最多。
+2026-12-05	AI热榜	70.0	OpenRouter 实测 4 种 Agent 跨会话记忆设计：摘要笔记以不到 1% 的 token 追平全量历史。OpenRouter 用 12 个合成会话、8 个精确问答和 Claude Haiku 5.5、GPT-6 Luna、DeepSeek V4.1 Flash 三款模型，对比全量历史、摘要笔记、检索、笔记加检索四种记忆设计。
+2026-12-05	AI热榜	78.0	实测 MiniMax M4：2.74 万亿参数 MoE 模型在算力约束下的表现。作者实测 MiniMax 新发布的旗舰大模型 M4，总参数 2.74T、激活参数 66B、上下文 100 万 Token，并将开源。其技术报告《MiniMax M4: 算力约束下的智能前沿》披露用华为昇腾 950DT 跑 2.74T 模型实现单芯片每秒 1589 Token 吞吐，依赖 MSA2 稀疏注意力和 MFlashKV 把部分显存需求转化为 SSD 存储。
+2026-12-05	AI热榜	74.0	Factory 开源 migrate-post-quantum 技能，用 AI Agent 审计并迁移到后量子密码。Factory 发布开源技能 migrate-post-quantum，指导 AI Agent 盘点系统中使用 RSA、椭圆曲线密码和 Diffie-Hellman 的位置，按紧迫度排序并提交修复 pull request，兼容 Factory Droid 及任何支持 Agent Skills 格式的智能体。

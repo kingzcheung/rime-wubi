@@ -296,6 +296,9 @@ def main() -> int:
     for word, row in previous.items():
         if word in fresh or row.get("status") == "accepted":
             continue
+        # 旧候选也要重新过一遍过滤：可能这期间已经被收录/被拒绝/进了码表
+        if word in known or word in rejected:
+            continue
         if row.get("last_seen", "") >= cutoff:
             rows.append(row)
 

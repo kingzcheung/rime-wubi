@@ -48,6 +48,15 @@ def weight_of(row):
 
 def cmd_render(args):
     rows = [r for r in C.read_tsv(args.candidates, C.CANDIDATE_COLUMNS) if r.get("status") == "pending"]
+
+    # 兜底过滤：候选表可能比仓库里的词表旧，出 Issue 前再按实际情况排一遍
+    accepted = {r["word"] for r in C.read_tsv(C.ACCEPTED, C.ACCEPTED_COLUMNS)}
+    rejected = set(C.load_json(C.REJECTED, {}))
+    known = C.known_words() | accepted
+    before = len(rows)
+    rows = [r for r in rows if r["word"] not in known and r["word"] not in rejected]
+    if before != len(rows):
+        print(f"过滤掉已收录/已拒绝/已在词表的旧候选 {before - len(rows)} 条")
     rows.sort(key=lambda r: (-float(r.get("score") or 0), r["word"]))
     selected = rows[: args.limit]
 
@@ -129,6 +138,9 @@ def cmd_apply(args):
 
     dropped = 0
     for word in unchecked:
+        if word in accepted_words:
+            skipped.append((word, "已收录，忽略这次取消勾选"))
+            continue
         rejected[word] = {"reason": "人工取消", "date": today_iso()}
         if word in candidates:
             candidates[word]["status"] = "rejected"

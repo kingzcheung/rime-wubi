@@ -71,6 +71,9 @@ __Linux: Ubuntu__
 （`wubi86_extra.dict.yaml` 五笔、`pinyin_simp_extra.dict.yaml` 拼音），随扩展包分发；
 基本包里这两个扩展词库和它们的 `import_tables` 引用都会被摘掉。
 
+Release 说明也不用手写：发布后工作流会对比上一个 Release，自动补一段「本次新增词条」，
+逐个列出新收的热词（带五笔 / 拼音编码）和手工加进扩展词库的词；自己写的正文会保留。
+
 审查流程、加源方式、本地调试见 [hotwords/README.md](hotwords/README.md)。
 
 ## 四、安装

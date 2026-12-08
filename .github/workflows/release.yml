@@ -5,6 +5,8 @@ name: Release Package
 #   rime-wubi-<tag>-extra.zip  扩展包：保留扩展词库，并在发布时把 hotwords/accepted.tsv
 #                              里的热词并进 wubi86_extra / pinyin_simp_extra
 # 两个包都会生成 .sha256 方便校验。
+# 打包完还会把「本次新增词条」写进 Release 说明：对比上一个 Release，逐个列出
+# 新增的热词（带五笔 / 拼音编码）和手工加进扩展词库的词，手写的正文会保留。
 on:
   release:
     types: [published]
@@ -129,3 +131,44 @@ jobs:
             dist/*.zip
             dist/*.sha256
           fail_on_unmatched_files: true
+
+      # 说明放在上传之后：补写失败不该连累 zip，zip 已经传上去了
+      - name: 找上一个 Release 当对比基线
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # 历史 tag 要全，才能 diff 上一个版本
+          git fetch --tags --force --quiet
+          # 按发布时间找当前 tag 之前最近的一个正式 Release（草稿不算）
+          PREV=$(gh release list --limit 100 --json tagName,publishedAt,isDraft \
+            | jq -r --arg tag "${TAG}" '
+                (map(select(.tagName == $tag)) | first | .publishedAt) as $cur
+                | map(select(.tagName != $tag and .isDraft == false
+                             and ($cur == null or .publishedAt < $cur)))
+                | sort_by(.publishedAt) | last | .tagName // empty')
+          if [ -z "${PREV}" ]; then
+            # Release 列表拿不到时退回最近的可达 tag
+            PREV=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)
+          fi
+          echo "对比基线：${PREV:-（没有上一个 Release，按首个版本处理）}"
+          echo "PREV=${PREV}" >> "${GITHUB_ENV}"
+
+      - name: 把新增词条写进 Release 说明
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view "${TAG}" --json body > /tmp/release.json
+          jq -r '.body // ""' /tmp/release.json > /tmp/release-body.old.md
+
+          args=(--tag "${TAG}" --merge-old /tmp/release-body.old.md --out /tmp/release-body.md)
+          if [ -n "${PREV:-}" ]; then
+            args+=(--previous-tag "${PREV}")
+          fi
+          python3 scripts/hotwords/release_notes.py "${args[@]}"
+
+          gh release edit "${TAG}" --notes-file /tmp/release-body.md
+          # 确认真的写进去了，别默默失败
+          gh release view "${TAG}" --json body --jq '.body' | grep -q 'added-words:start'
+          echo "Release 说明已更新（新增词条段落）"

@@ -11,6 +11,7 @@
 每天 23:20   review  workflow ──► 开/覆盖 Issue「热词候选 · 2026-12-02」（勾选清单）
 你勾完并关闭 Issue ──► 写 accepted.tsv / rejected.json ──► 直接提交 main（只有词，没有码）
 release     ──► merge_extra.py 把热词并进 wubi86_extra / pinyin_simp_extra ──► 打包 zip
+            ──► release_notes.py 对比上一个 Release，把新增词条写进 Release 说明
 ```
 
 ## 文件
@@ -51,6 +52,21 @@ release     ──► merge_extra.py 把热词并进 wubi86_extra / pinyin_simp_
 
 只有带 `hotwords` 标签、且由人关闭的 Issue 才会触发，机器人合并且自动关闭的 Issue 不会重复跑。
 
+## Release 说明里列了哪些词
+
+Release 发布后，`release` workflow 会把「本次新增词条」补进 Release 说明：拿它和上一个
+Release 的 tag 做 diff，列出这段时间新收的热词（带五笔 / 拼音编码、收录日期），以及手工
+加进 `wubi86_extra` / `pinyin_simp_extra` 的词条。自己写的正文会保留，重复跑也不会叠加
+（`<!-- added-words:start -->` 到 `<!-- added-words:end -->` 之间的内容会被整段替换）。
+
+首版发布、或者想先看看效果，本地直接跑：
+
+```bash
+python3 scripts/hotwords/release_notes.py --tag 2.2.3 --previous-tag 2.2.2
+```
+
+这段内容是从 git 里两个 tag 的差异算的，不读工作区，所以打 zip 时合并进码表的热词不会重复列出。
+
 ## 定时任务没跑怎么办
 
 GitHub 自己的 `schedule` 不保证准时，遇到故障时可能延迟甚至丢弃（2026-12-02 就发生过一次
@@ -87,6 +103,10 @@ python3 scripts/hotwords/merge_extra.py --validate
 
 # 本地把热词并进扩展词库（release 里做的就是这一步，改动可用 git diff 看到）
 python3 scripts/hotwords/merge_extra.py
+
+# 预览 Release 说明里的新增词条（并进已有正文，改动可用 diff 看到）
+python3 scripts/hotwords/release_notes.py --tag 2.2.3 --previous-tag 2.2.2 \
+  --merge-old /tmp/body.md --out /tmp/body.new.md
 ```
 
 ## 加一个采集源

@@ -22,6 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Release 说明要 diff 上一个 tag，历史得是全的
+          fetch-depth: 0
 
       - name: Python 语法检查
         run: python3 -m py_compile scripts/hotwords/*.py
@@ -38,3 +41,15 @@ jobs:
           echo "合并演练通过：$(git diff --numstat wubi86_extra.dict.yaml pinyin_simp_extra.dict.yaml | awk '{a+=$1} END{print a+0}') 行新增"
           # 演练完还原，保持工作区干净
           git checkout -- wubi86_extra.dict.yaml pinyin_simp_extra.dict.yaml
+
+      - name: 发布说明演练（新增词条段落）
+        run: |
+          set -euo pipefail
+          PREV=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          args=(--tag HEAD --merge-old /dev/null --out /tmp/release-body.md)
+          if [ -n "${PREV}" ]; then
+            args+=(--previous-tag "${PREV}")
+          fi
+          python3 scripts/hotwords/release_notes.py "${args[@]}"
+          grep -q 'added-words:start' /tmp/release-body.md
+          sed -n '1,8p' /tmp/release-body.md

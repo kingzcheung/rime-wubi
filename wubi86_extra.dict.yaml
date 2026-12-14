@@ -112,8 +112,6 @@ CarPlay	carp	10
 兰博基尼	ufan	110
 自吸	thke	20
 涡轮增压	ilfd	540
-
-## 摩托车
 单盘	ujte	10
 双盘	ccte	10
 胎压	ecdf	10
@@ -149,8 +147,6 @@ CBR650R	cbr	10
 九号E300p	vtkg	7
 Ninja400	ninj	10
 Ninja650	ninj	9
-
-## 王者荣耀
 黄忠	amkh	119
 太乙真人	dnfw	10
 蔡文姬	ayva	10
@@ -231,8 +227,6 @@ Ninja650	ninj	9
 蚩奼	bhvt	10
 元流之子	fipb	10
 六耳	uybg	10
-
-## 影视
 黑镜	lfqu	10
 夏洛特烦恼	ditn	10
 你好，李焕英	soam	10
@@ -294,8 +288,6 @@ Ninja650	ninj	9
 敦刻尔克	yyqd	10
 谍影重重	yjtt	335
 满城尽待黄金甲	ifnl	10
-
-## 歌手
 谢春花	ydaw	10
 王贰浪	gaiy	10
 王筝	ggtq	10
@@ -424,7 +416,7 @@ U盘	utel	20
 城东	fdai	223
 至亲	gcus	10
 生不如死	tgvg	113
-自理	thgj	357
+自理	thgj	7
 虚头巴脑	huce	10
 炸串	otkk	10
 顺风车	kmlg	108

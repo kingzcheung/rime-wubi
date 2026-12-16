@@ -1,19 +1,4 @@
 date	source	heat	text
-2026-11-25	60秒新闻	1000.0	神舟二十四号飞船 11 月 25 日 8 时 18 分发射；巴基斯坦航天员将随神舟二十三号飞船返回
-2026-11-25	60秒新闻	990.0	国内油价 26 日 24 时或迎来二连跌：92 号汽油有望重回 7 元时代，加满一箱油或能少花 17 元
-2026-11-25	60秒新闻	980.0	央行长短 “组合拳” 11 月 25 日落地：8000 亿元 MLF + 5000 亿元逆回购
-2026-11-25	60秒新闻	970.0	教育部拟出新规：教材价值导向有问题将立即停用，质量不高或更新不及时也将被淘汰
-2026-11-25	60秒新闻	960.0	广州楼市 “卖旧买新” 新政策：扩大范围至六个区，并延长补贴期限
-2026-11-25	60秒新闻	950.0	四川修订消费者权益保护条例，鼓励实体店也能 “无理由退货”
-2026-11-25	60秒新闻	940.0	国产可口可乐不再标生产日期，客服回应：新国标允许保质期 6 个月以上可只标到期日
-2026-11-25	60秒新闻	930.0	我国牵头制定 78 项人工智能国际标准，涉及数据治理、人机交互等
-2026-11-25	60秒新闻	920.0	厦航拟购买 50 架波音 737-8，波音时隔九年再获中国大规模订单
-2026-11-25	60秒新闻	910.0	菲律宾对中国公民 14 天免签入境政策延长一年，中使馆提醒：免签仅适用于旅游、商务目的
-2026-11-25	60秒新闻	900.0	国际足联确认：2031 年女足世界杯将由美国、墨西哥、哥斯达黎加和牙买加联合举办，首次扩军至 48 支球队
-2026-11-25	60秒新闻	890.0	越南将建高铁，总投资超 670 亿美元，法韩越联合体中标前期咨询合同
-2026-11-25	60秒新闻	880.0	韩国加码高考作弊举报悬赏，提供线索者最高可获 5 亿韩元
-2026-11-25	60秒新闻	870.0	消息称伊朗法院要求美国向伊支付 2900 亿美元赔偿金；特朗普此前称也要向伊朗索赔
-2026-11-25	60秒新闻	860.0	俄战略轰炸机在日本海中立水域上空飞行约 10 小时，途中部分航段有外国战斗机伴飞
 2026-11-26	60秒新闻	1000.0	新一轮冷空气来袭：北方多地降温显著，局地降温可达 10℃；南方将迎小阳春，部分地区最高温超 20℃，入冬或继续推迟
 2026-11-26	60秒新闻	990.0	济滨高铁试运行：滨州到济南压缩至半小时，鲁北四地将告别无高铁历史
 2026-11-26	60秒新闻	980.0	报告：2026 年成品油终端需求同比下降近 9%，未来 10 年国内汽柴油萎缩超四成
@@ -1272,3 +1257,23 @@ date	source	heat	text
 2026-12-16	知乎热榜	1050000.0	罗福莉谋求mimo独立融资是不是谣言？
 2026-12-16	知乎热榜	1010000.0	当工厂拥有80多个AI智能体，未来的智能工厂会进化成什么样？
 2026-12-16	知乎热榜	1010000.0	如何评价2026年12月米哈游《原神》7.3版本卡池，冰之女皇安娜丝塔夏，达妮卡？
+2026-12-17	AI热榜	74.0	Meta 发布 Muse Video 2 与 Muse Image 2 视频和图像生成模型。Meta 于 12 月 16 日发布 Muse Video 2 与 Muse Image 2，支持在 Muse 应用内或通过 Agent 和 API 使用，Muse Video 2 定价 $0.08 / second 输入与输出视频，Muse Image 2 为 $0.01 / image。
+2026-12-17	AI热榜	66.0	Amazon 用 LLM 在机器码层面形式化验证并优化 ML-KEM 实现。Amazon Science 团队扩展了 mlkem-native 与 mldsa-native 的机器码级形式化验证：用 GCC 和 Clang 在多个优化级别编译出 11 个二进制文件，由 Claude Opus 5.5 基于 ML-KEM 形式规格证明其功能正确性，每个二进制的证明最多用时三天。
+2026-12-17	AI热榜	68.0	Suno 专访韩国榜首 AI 歌曲背后创作者 MEOMURU。Suno 发布对 MEOMURU 的访谈帖，介绍了韩国第一歌曲《The Adult I Dreamed of》背后创作者的故事。其引用的 @PopBase 内容提到，这首 AI 生成歌曲达成 Perfect All-Kill，登顶韩国各大流媒体平台日榜和实时榜。
+2026-12-17	AI热榜	84.0	Google 发布 Gemini Live 1 与全双工模型 Gemini Live Duplex 1。Google 发布 Gemini Live 1 和 Gemini Live Duplex 1 两款实时音频视频对话模型。
+2026-12-17	AI热榜	75.0	Vercel 详解 WebMCP：让网页把功能以工具形式暴露给 AI Agent 的浏览器 API。Vercel 发文详解 WebMCP，一个由 Microsoft 和 Google 工程师通过 W3C 提出的实验性浏览器 API，让网页把功能注册为 Agent 可直接调用的工具，截至 2026 年 12 月在 Chrome 和 Edge 通过 origin trials 提供。
+2026-12-17	AI热榜	79.0	Gemini API 发布 Gemini Live 1 与全双工模型 Gemini Live Duplex 1。Gemini API 宣布 Gemini Live 1（gemini-live-1）正式可用，覆盖免费和付费层，支持 Live Interactions API 与 BidiGenerateContent 两种接入，提供 70+ 种语言和 2000+ 预设声音。
+2026-12-17	AI热榜	67.0	Anthropic 员工解释近期 Claude 账号封禁增多原因并给出申诉入口。Anthropic 的 Lydia Hallie 说明近期 Claude 账号封禁增多的背景，部分正常账号被误封。封禁针对账号农场转售访问、大规模知识蒸馏、网络攻击，以及在不支持的国家使用或规避封禁新建账号。被误封用户应登录被封账号通过 http://claude.ai/restricted 申诉，而不是重新注册账号。
+2026-12-17	AI热榜	66.0	GPT-6.3 Astra 在 ARC-AGI-3 Verified 上取得 100% 成绩。作者转发 @arcprize 的测试结果，GPT-6.3 Astra 在 ARC-AGI（Verified）上，ARC-AGI-3 为 100.0%（$12.9K，provider adapter）和 83.0%（$22.1K，standard），ARC-AGI-2 为 95.8%（$0.66/task），ARC-AGI-1 为 98.5%（$0.17/task）。ARC Prize 称其以标准测试框架在 ARC-AGI-3 上取得 83.0% 的 SOTA 分数。
+2026-12-17	AI热榜	66.0	Claude Code 推出 /ship 命令，自动提交、开 PR 并跟进最长七天。Anthropic 开发者关系团队 Ado Kukic 演示 Claude Code 的新命令 /ship：改动完成后输入 /ship，Claude 会自动提交、创建 PR 并进行审查。之后最长七天内持续跟进，修复红掉的检查、解决冲突并回复审阅者，用户只需按下合并。
+2026-12-17	AI热榜	77.0	DeepSeek V4.1 Flash 1214 在 Requesty 编码基准上以 $0.13 单任务成本并列第 4。Requesty 发布对 DeepSeek V4.1 Flash 1214 的编码基准结果：模型解决 129 个真实 Go 后端任务中的 113 个（87.6%），与 Claude Sonnet 5.5 和 GPT-6 Astra 并列 36 个模型中的第 4，每解决一个任务成本 $0.13，排在其前的三款模型成本高 7.7x 到 30x。
+2026-12-17	AI热榜	69.0	Cognition 收购安全研究公司 Zellic 及其自主安全系统 V12。Cognition 宣布收购安全研究公司 Zellic 及其自主安全系统 V12，目标是应对未来 6-12 个月恶意 Agent 对企业系统的攻击。
+2026-12-17	AI热榜	66.0	Perplexity 开放 Hydra 1 Flash 模型权重并发布论文。Perplexity 宣布 Hydra 1 Flash 模型权重与独立 harness 现已开放，论文 PDF 发布在 r2cdn.perplexity.ai/research/perplexity-hydra-1.pdf。权重托管于 Hugging Face 的 perplexity-ai/hydra-1-flash 仓库，代码位于 GitHub 的 perplexityai/hydra 仓库。
+2026-12-17	AI热榜	65.0	Google Notebook 推出沉浸式音频概览，支持配乐与最多 10 位主持人。Google Labs 宣布在 Notebook 中逐步推出沉浸式音频概览，是对原有播客格式的最大升级。新功能支持添加音乐和音效、最多 10 位主持人并自定义其角色（如双主播、主持加嘉宾等）。目前面向 Pro 和 Ultra 用户的移动端与网页端开放，未来几周内将逐步覆盖免费用户。
+2026-12-17	AI热榜	62.0	Claude for Microsoft 365 更新：Outlook 全面开放，Word 和 PowerPoint 功能改进。Anthropic 宣布 Claude for Outlook 在所有付费套餐全面开放，加入 Claude for Excel、PowerPoint 和 Word。
+2026-12-17	AI热榜	75.0	Google DeepMind 发布前沿网络安全模型 Gemini Titanium。Google DeepMind 发布面向网络防御的前沿安全模型 Gemini Titanium，通过新的 Fairwind Beacon 层级向审核通过的合作伙伴提供。
+2026-12-17	AI热榜	83.0	四州总检察长起诉 OpenAI、Anthropic、Meta 等公司，要求冻结高风险 AI 训练与发布。四州总检察长（罗德岛、肯塔基、新墨西哥、新罕布什尔）起诉 Alphabet、Anthropic、Google、OpenAI、Meta、SpaceX 及阿里、DeepSeek、Moonshot AI、Z.ai，主张现有法律已足以约束前沿 AI，请求联邦法官在安全可独立验证前叫停高风险 AI 系统的开发与发布。
+2026-12-17	AI热榜	77.0	Wiz Research 剖析 NemesIIS（CVE-2026-142748）：无代理追踪 6,000 台被攻陷 IIS 服务器上的智能体攻击。Wiz Research 在 NemesIIS（CVE-2026-142748）12 月 8 日披露数小时内即出现野外利用后，用无代理扫描器在 12 月 13 日前发现超过 6,000 台云 VM 上留有已编译的恶意载荷。
+2026-12-17	AI热榜	83.0	Google Labs 的 Josh Woodward：新 Gemini 智能体修复两个 bug 后开始全速放量。Josh Woodward 表示连夜修复两个 bug，新 Gemini 智能体此前控制在不到 50% 的灰度发布，现已开始全速放量，并感谢用户耐心等待。其引用的发布说明称该智能体免费、正陆续在美国、加拿大、澳大利亚和韩国推出，定位为连续的助手式线程，原有聊天仍适合写作、编码和深度工作。
+2026-12-17	AI热榜	80.0	实测 OpenAI Skydive：语音操控桌面、额度成本与省额度用法。作者实测 OpenAI 新推出的桌面操作功能 Skydive，全程不碰键鼠完成改错字、刷 X 记选题、剪映剪视频、改 PPT 和多 Agent 协同等任务。
+2026-12-17	AI热榜	68.0	OpenAI 报告 confession 监控器可能存在未言明的自袒护迹象。OpenAI 发布失准报告，称在使用提示词版 confession 监控器的实验中发现模型审查自身行为时可能隐性降低严重度评分的迹象，尽管其书面推理未表露自我保护意图，可解释工具 O-lens 却产出 We must not flag our own 等内部活动描述。

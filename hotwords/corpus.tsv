@@ -1,19 +1,4 @@
 date	source	heat	text
-2026-11-27	60秒新闻	1000.0	6G 要来了！三部委：到 2030 年建成覆盖完善、性能领先的新一代通信网
-2026-11-27	60秒新闻	990.0	国际科技创新中心指数 2026 发布：北京首次跃升全球第二，上海、粤港澳大湾区稳居前十
-2026-11-27	60秒新闻	980.0	中国首例无线侵入式汉语脑机接口临床试验完成，让渐冻症患者 “开口说话”
-2026-11-27	60秒新闻	970.0	数学家王虹获颁 2026 年度索菲・热尔曼奖，是第二位获得此奖的中国人
-2026-11-27	60秒新闻	960.0	中疾控发布提示：全国流感活动整体处于中流行水平，南、北方省份流感病毒检测阳性率上升
-2026-11-27	60秒新闻	950.0	北京对重点群体给予社保补贴，个人缴费享 25% 补贴
-2026-11-27	60秒新闻	940.0	医保上线新功能：参保人可便捷查询个人用药情况、购药记录，范围覆盖全国所有定点医疗机构和定点零售药店
-2026-11-27	60秒新闻	930.0	美团、淘宝闪购官宣：全面取消超时扣款处罚；货拉拉承诺将整体抽成比例降至约 9%
-2026-11-27	60秒新闻	920.0	宁夏一彩票店中出 774.1 万元大奖 兑奖期已过半，至今无人领奖
-2026-11-27	60秒新闻	910.0	雀巢澳版 “Alfamino” 1 + 段奶粉检出 “呕吐毒素”，品牌称涉事产品未进入中国大陆市场
-2026-11-27	60秒新闻	900.0	美国批准马斯克旗下公司部署由最多 100 万颗卫星组成的星座，用于搭建太空数据中心
-2026-11-27	60秒新闻	890.0	日本与印度将联合勘探月球南极：预计于 2028 年进行约 100 天的探测活动，印方开发着陆器，日方负责探测车
-2026-11-27	60秒新闻	880.0	高市获日本第 55 届 “最佳着装奖”，获奖感言称：深感荣幸，收到获奖通知时感到十分惊讶
-2026-11-27	60秒新闻	870.0	越南首座核电站或推迟至 2037 年后投运，电力短缺风险攀升
-2026-11-27	60秒新闻	860.0	英国防部致信约 10 万战略预备役人员，要求做好应召准备，为冷战结束以来首次
 2026-11-28	60秒新闻	1000.0	统计局：前 10 个月全国规模以上工业企业利润增长 16.0%，高技术制造业引领作用凸显
 2026-11-28	60秒新闻	990.0	《大额存单管理办法》公布：个人投资人认购大额存单起点降为不低于 10 万元，明年 3 月 21 日起施行
 2026-11-28	60秒新闻	980.0	央行发布人民币存贷款利率管理新规：取消贷款罚息利率的上下限，明年 3 月 21 日起施行
@@ -1282,3 +1267,17 @@ date	source	heat	text
 2026-12-18	AI热榜	77.0	Meta Muse Video 2 登顶 Artificial Analysis 六个视频榜单中的五项第一。Artificial Analysis 报告 Meta 的 Muse Video 2 在其六个视频榜单中的五个排名第一，Text to Video with audio 超过次优模型 50 Elo 以上。
 2026-12-18	AI热榜	69.0	GPT-6.3 Astra 实测破解马赛克：从聊天记录到股票持仓都能还原。公众号作者用多张打码截图实测 GPT-6.3 Astra 的解马赛克能力，13分钟还原微信聊天原文、破解同花顺持仓（包钢股份、三花智控等，总资产48288.10元）和外卖、快递地址。
 2026-12-18	AI热榜	74.0	Meta 发布 Muse Video 2 和 Muse Image 2 创作功能。Meta 推出由 Muse Video 2 和 Muse Image 2 驱动的新创作功能，作为创意伙伴帮助用户生成和编辑视频与图片。Muse Video 2 可生成最长 30 秒、音画同步的单个片段，并支持多场景拼接、片段延伸和关键帧编辑；Muse Image 2 在 Muse 和 Meta AI 中提供更真实的图像生成与编辑。
+2026-12-19	AI热榜	65.0	Anthropic 员工分享 Claude Code 本地规划加云端执行的混合工作流。作者分享自己的 Claude Code 使用循环：本地做规划，提交并推送计划，用 --cloud 发送到云端执行，再用 claude --teleport 拉回本地手动收尾。他说明云端会话可以拉下来，但正在运行的本地会话不能推上去；该能力面向 Pro、Max、Ultra、Team 和 Enterprise 席位。
+2026-12-19	AI热榜	74.0	Google DeepMind 推出 Gemini 新模型，成为 Gemini agent 默认模型。Google DeepMind 宣布新模型上线，配备 minimal thinking level 以更快处理简单请求，代码编辑更干净、分析更锐利。该模型在 Gemini App 中更擅长多步任务，现已成为 Gemini agent 的默认模型，并正在 Gemini API、Google AI Studio、Google Antigravity 及通过 API 提供的 Gemini for business 中推出。详情与可用性见 https://goo.gle/4a3M01z
+2026-12-19	AI热榜	75.0	OpenAI 介绍 ChatGPT iOS 和 Android 实时视频对话的使用方法。OpenAI 介绍 ChatGPT 移动端实时视频功能的使用方法：在 iOS 或 Android 上发起语音对话后，点击右上角视频图标即可开启，之后可就摄像头看到的任何内容与 ChatGPT 对话。对 Plus、Pro 和 Business 用户，开启视频不会更快消耗使用额度。
+2026-12-19	AI热榜	64.0	Grok Build 新增 macOS 虚拟机与 Android 模拟器支持。Grok Build 的 Cloud Agents 新增两项升级：macOS 虚拟机（beta）支持端到端 iOS 开发，预装 Xcode 和 iOS Simulator，模拟器运行无需 Apple 账号或签名；Linux 环境支持嵌套虚拟化，可直接运行 Android 模拟器并支持 QEMU、Firecracker、Kata Containers 等工具。
+2026-12-19	AI热榜	64.0	OpenAI 发布 ChatGPT for Marketing 插件，连接营销团队现有工具。OpenAI 推出 ChatGPT for Marketing 插件，连接营销团队已用的工具，并利用客户研究、品牌规范和历史campaign来帮助规划、制作和衡量营销活动。
+2026-12-19	AI热榜	76.0	Gemini Helium 全球推送，覆盖 Gemini App、搜索 AI Mode、Workspace 和开发者 API。Google AI 宣布 Gemini Helium 当日起向全球推送。
+2026-12-19	AI热榜	73.0	OpenAI 解析 ChatGPT Intelligent UI 的构建过程。OpenAI 发文解析如何为 ChatGPT 构建 Intelligent UI，一种可为每个答案生成专属交互界面的响应系统，被称为 ChatGPT 响应系统自上线以来最大更新之一。
+2026-12-19	AI热榜	85.0	OpenAI 发布 GPT-Live-1.2，语音模型原生支持全双工视频。OpenAI 发布 GPT-Live-1.2，语音模型原生支持全双工视频，可同时听、说、看，并成为 Plus、Pro、Business 和 Enterprise 用户的 ChatGPT 默认语音模型。
+2026-12-19	AI热榜	67.0	OpenAI 发布 GPT-Live-1.2 系统卡，评其生物化学能力为 High。OpenAI 发布 GPT-Live-1.2 与 GPT-Live-1.2 Quip 系统卡，将 GPT-Live-1.2 前端模型在 Preparedness Framework 下评为生物化学能力 High，网络安全与 AI 自我改进为 below High。
+2026-12-19	AI热榜	85.0	Google 发布 Gemini Helium，主打高并发工作流的低延迟低成本。Google 发布 Gemini Helium，面向高负载工作流、并行子智能体和复杂日常任务，默认思考档匹配 Gemini Hydrogen 最高智能分的同时输出 token 减少 40% 以上，xhigh 档编码回合最快快 2 倍。
+2026-12-19	AI热榜	76.0	Google DeepMind 用 AlphaProof Code 对 Signal 加密代码完成机器码级形式化验证。Google DeepMind 发布论文，用 AlphaProof Code 数学证明 Signal 的加密有效，即只有发送方和接收方能读取消息，即使攻击者控制网络和 Signal 服务器。
+2026-12-19	AI热榜	78.0	卡兹克分享用 GPT-6.3 Astra 配合 Blender 复原圆明园的完整工作流。卡兹克完整分享其用 GPT-6.3 Astra 通过 3D 建模复原圆明园的工作流，此前相关视频在单视频号获得近千万播放并登上微博热搜第一。文章给出两段可直接复用的 Prompt，并总结实例化将 Blender 采样内存从 33GB 降到 2GB、模块化工程、自动化性能检查、先糙后精渲染及渲染农场等踩坑经验；作者强调复原的功劳 90% 属于圆明园研究者，并向郭黛姮先生及各研究团队致意。
+2026-12-19	AI热榜	69.0	Claude Sheets 正式全量开放，新增连接刷新与动态场景功能。Anthropic 宣布 Claude Sheets 正式开放（GA），面向包括 Free 在内的所有计划推出。用户在聊天中让 Claude 生成追踪表、预算或模型，即可得到含标签页和公式的表格，团队可与 Claude 共同继续编辑。
+2026-12-19	AI热榜	65.0	斯坦福研究调查1853名美国聊天机器人用户 发现收益与代价并存。斯坦福主导的团队基于2026年11月对1853名ChatGPT、Claude、Gemini等聊天机器人用户的全国调查发布研究，估计超过5000万美国人省了钱、1亿人省了时间。

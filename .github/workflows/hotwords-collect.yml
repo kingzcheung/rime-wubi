@@ -48,14 +48,22 @@ jobs:
             git switch -c hotwords/data
           fi
 
-      - name: 同步 main 上的审查记忆
+      - name: 同步 main 上的配置、脚本与审查记忆
         run: |
           set -euo pipefail
           git fetch origin main
-          for f in hotwords/accepted.tsv hotwords/rejected.json hotwords/blocklist.txt \
-                   wubi86.dict.yaml wubi86_extra.dict.yaml pinyin_simp.dict.yaml pinyin_simp_extra.dict.yaml; do
-            if git cat-file -e "origin/main:${f}" 2>/dev/null; then
-              git show "origin/main:${f}" > "${f}"
+          # 数据分支上是机器人每天提交的老文件，切过去之后 fetch.py 读到的
+          # sources.toml / 脚本也是老的——在 main 上改了采集配置要等合分支
+          # 才生效（2026-12-20 踩过坑：main 加了新源，采出来还是老源）。
+          # 每次采集前整体用 main 的版本覆盖；checkout 会顺带 stage，
+          # 有变化就跟着本次采集一起提交回数据分支，之后不再重复。
+          for p in hotwords/sources.toml hotwords/blocklist.txt \
+                   hotwords/accepted.tsv hotwords/rejected.json \
+                   scripts/hotwords \
+                   wubi86.dict.yaml wubi86_extra.dict.yaml \
+                   pinyin_simp.dict.yaml pinyin_simp_extra.dict.yaml; do
+            if git cat-file -e "origin/main:${p}" 2>/dev/null; then
+              git checkout origin/main -- "${p}"
             fi
           done
 

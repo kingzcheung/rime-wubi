@@ -109,6 +109,26 @@ python3 scripts/hotwords/release_notes.py --tag 2.2.3 --previous-tag 2.2.2 \
   --merge-old /tmp/body.md --out /tmp/body.new.md
 ```
 
+## 当前采集源
+
+配置都在 `sources.toml`，加源/停源只改那个文件：
+
+| 源 | 类型 | 接口 | 备注 |
+| --- | --- | --- | --- |
+| 60秒新闻 | daily | `60s.viki.moe/v2/60s` | 每日新闻长句，唯一支持静态日档回填的源 |
+| IT之家 | daily | `60s.viki.moe/v2/it-news` | 科技新闻，标题+长摘要；偶尔 429 |
+| 微博热搜 | list | `60s.viki.moe/v2/weibo` | |
+| 知乎热榜 | list | `60s.viki.moe/v2/zhihu` | 问题式长标题，交叉验证用 |
+| 百度热搜 | list | `60s.viki.moe/v2/baidu/hot` | 路径必须带 `/hot`，写 `/baidu` 会 404 |
+| 抖音热搜 | list | `60s.viki.moe/v2/douyin` | |
+| 小红书热点 | list | `60s.viki.moe/v2/rednote` | 偏生活/消费/流行语 |
+| 今日头条 | list | `toutiao.com/hot-event/hot-board` | 官方直连，免登录免签名 |
+| B站热搜 | list | `api.bilibili.com/.../search/square` | 官方直连；60s 的 `/v2/bili` 上游常 500 |
+| AI热榜 | list | `aihot.news/api/v1/items` | 要求特定 User-Agent |
+
+一个词同时出现在多个源里分数更高（`score_of` 的来源数加成），审查 Issue 里
+不再带「单一来源」⚠️ 标记，收录把握更大。
+
 ## 加一个采集源
 
 在 `sources.toml` 里加一段就行，不动代码：

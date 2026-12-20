@@ -231,18 +231,20 @@ def _log2(x):
 
 
 def parse_heat(value, rank=0):
-    """热榜里的热度格式很杂：数字、"409 万热度"、纯排序。"""
+    """热榜里的热度格式很杂：数字、"409 万热度"、"947.5w"、纯排序。"""
     if isinstance(value, (int, float)):
         return float(value)
     if isinstance(value, str):
-        m = re.search(r"(\d+(?:\.\d+)?)\s*(万|亿)?", value.replace(",", ""))
+        m = re.search(r"(\d+(?:\.\d+)?)\s*(万|亿|[wWkK])?", value.replace(",", ""))
         if m:
             num = float(m.group(1))
             unit = m.group(2)
-            if unit == "万":
+            if unit in ("万", "w", "W"):
                 num *= 10_000
             elif unit == "亿":
                 num *= 100_000_000
+            elif unit in ("k", "K"):
+                num *= 1_000
             return num
     return float(max(0, 1000 - rank * 10))
 

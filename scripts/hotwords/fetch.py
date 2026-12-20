@@ -263,6 +263,7 @@ def main() -> int:
         discovered = discover_terms([r["text"] for r in corpus], known, blocklist)
 
     print(f"[info] 语料 {len(corpus)} 条，本轮 {len(discovered)} 个候选词")
+    print(f"[info] 已按现有词表排除：{len(known)} 条词 / {len(rejected)} 条黑历史")
 
     # 4. 生成候选行（用窗口内的命中情况算来源数、天数、热度）
     previous = {row["word"]: row for row in C.read_tsv(C.CANDIDATES, C.CANDIDATE_COLUMNS)}
@@ -294,6 +295,9 @@ def main() -> int:
     fresh = {r["word"] for r in rows}
     for word, row in previous.items():
         if word in fresh or row.get("status") == "accepted":
+            continue
+        # 旧候选也要重新过一遍过滤：可能这期间已经被收录/被拒绝/进了码表
+        if word in known or word in rejected:
             continue
         if row.get("last_seen", "") >= cutoff:
             rows.append(row)
